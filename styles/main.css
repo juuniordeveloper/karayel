@@ -98,3 +98,13 @@ body[data-state=play] #hud { opacity: 1; }
 #award { position: fixed; right: var(--edge); top: 15%; z-index: 13; text-align: right; opacity: 0; pointer-events: none; text-shadow: 0 0 8px #000; } #award small { display: block; color: var(--dim); font-size: 14px; } #award b { font: 27px Forum, serif; color: var(--lamp); } #award.on { animation: award 5.5s; }
 @keyframes award { 0% { opacity: 0; transform: translateX(24px); } 9%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 #captions { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); list-style: none; padding: 0; text-align: center; font-size: 16px; color: #b9c4c2; }
+@media (max-height: 470px) { #tButtons { grid-template-columns: repeat(4, 62px); bottom: 104px; gap: 7px; } #tButtons button { height: 42px; } #stick { bottom: 96px; } #goal { font-size: 14px; } }
+.sheet, #note article { touch-action: pan-y; }
+#tButtons [data-count]::after { content: attr(data-count); color: var(--lamp); margin-left: 7px; }
+@media (pointer: coarse) {
+  #items { display: none; }
+  #gear { bottom: auto; top: calc(var(--edge) + 34px); width: 172px; }
+  #vitals { width: auto; grid-auto-flow: column; gap: 22px; bottom: 14px; } .vital { grid-template-columns: auto 74px; gap: 9px; }
+  #subtitle { bottom: 40px; width: min(480px, 54vw); font-size: 17px; }
+}
+#tButtons .held { border-color: var(--lamp); color: var(--lamp); }

@@ -257,7 +257,7 @@ export class Game {
     this.audio.play('paper');
     if (!this.save.notes.includes(id)) this.store({ notes: [...this.save.notes, id] });
     if (Object.keys(NOTES).every((k) => this.save.notes.includes(k))) this.award('reader');
-    this.ui.note(NOTES[id]);
+    this.ui.note(NOTES[id], id);
     this.afterNote = after ?? null;
     this.input.unlock();
     this.noteOpen = true;

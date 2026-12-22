@@ -1,5 +1,6 @@
 // HTML arayüzü: menü, HUD, notlar, harita.
 import { GRID, PATHS, POI, WORLD } from './layout.js';
+import { EN_NOTES, language, translate } from './lang.js';
 import { ACHIEVEMENTS, UPGRADES, upgradeCost } from './progress.js';
 import { clamp, wait } from './util.js';
 
@@ -58,14 +59,15 @@ export class UI {
   }
 
   goal(text, sub = '') {
-    if ($('goalText').textContent !== text) { $('goal').classList.remove('new'); void $('goal').offsetWidth; $('goal').classList.add('new'); }
+    if (this.goalKey !== text) { this.goalKey = text; $('goal').classList.remove('new'); void $('goal').offsetWidth; $('goal').classList.add('new'); }
     $('goalText').textContent = text; $('goalSub').textContent = sub;
   }
 
   say(text, seconds = 5) { $('subtitle').textContent = text; $('subtitle').classList.add('on'); this.subTimer = seconds; }
   caption(text) {
     const box = $('captions');
-    if (box.lastElementChild?.textContent === text) return;
+    if (this.lastCaption === text && box.children.length) return;
+    this.lastCaption = text;
     box.append(el('li', { textContent: text }));
     while (box.children.length > CAPTION_LINES) box.firstElementChild.remove();
     const line = box.lastElementChild;
@@ -79,8 +81,8 @@ export class UI {
     if (label) { $('promptText').textContent = label; bar($('promptBar'), progress); }
   }
 
-  note(n) {
-    $('noteTitle').textContent = n.title; $('noteBody').textContent = n.body; $('noteFrom').textContent = n.from;
+  note(n, id) {
+    $('noteTitle').textContent = n.title; $('noteBody').textContent = language() === 'en' ? EN_NOTES[id] ?? n.body : n.body; $('noteFrom').textContent = n.from;
     this.show('note');
     document.querySelector('#note article').scrollTop = 0;
   }
@@ -134,6 +136,7 @@ export class UI {
     const key = JSON.stringify(p.inv);
     if (key !== this.invKey) {
       this.invKey = key;
+      for (const [k, [kbd]] of Object.entries(ITEM_NAMES)) { const b = kbd && document.querySelector(`#tButtons [data-key=Key${kbd}]`); if (b) b.dataset.count = p.inv[k]; }
       $('items').replaceChildren(...Object.entries(ITEM_NAMES).map(([k, [kbd, name]]) => {
         const li = document.createElement('li');
         li.className = p.inv[k] ? '' : 'none';
@@ -179,11 +182,11 @@ export class UI {
     for (const p of Object.values(POI)) {
       const [x, y] = P(p.x, p.z);
       g.fillStyle = '#3a2016'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill();
-      g.font = '27px Caveat, cursive'; g.fillText(p.name, x, y - 12);
+      g.font = '27px Caveat, cursive'; g.fillText(translate(p.name), x, y - 12);
     }
-    g.font = '46px Forum, serif'; g.fillText('KUZGUN ADASI', S / 2, 62);
+    g.font = '46px Forum, serif'; g.fillText(translate('KUZGUN ADASI'), S / 2, 62);
     g.strokeStyle = '#3a2016'; g.lineWidth = 2; g.beginPath(); g.moveTo(818, 812); g.lineTo(818, 742); g.lineTo(809, 758); g.moveTo(818, 742); g.lineTo(827, 758); g.stroke();
-    g.font = '24px Forum, serif'; g.fillText('K', 818, 734);
+    g.font = '24px Forum, serif'; g.fillText(language() === 'en' ? 'N' : 'K', 818, 734);
     this.mapBase = c;
     void GRID; void WORLD;
   }

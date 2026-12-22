@@ -23,6 +23,7 @@
 
 <section id="settings" class="sheet" hidden>
   <h2>Ayarlar</h2>
+  <label>Dil<select id="optLang"><option value="tr">Türkçe</option><option value="en">English</option></select></label>
   <label>Görüntü kalitesi<select id="optQuality"><option value="low">Düşük</option><option value="medium">Orta</option><option value="high">Yüksek</option><option value="ultra">Ultra</option></select></label>
   <label>Zorluk<select id="optDifficulty"><option value="story">Hikâye</option><option value="normal">Bekçi</option><option value="hard">Karayel</option></select></label>
   <label>Ses<input id="optVolume" type="range" min="0" max="1" step="0.02"></label>
@@ -74,7 +75,7 @@
 <section id="map" hidden><canvas id="mapCanvas" width="900" height="900"></canvas></section>
 <section id="pause" class="sheet" hidden><h2>Duraklatıldı</h2><nav><button data-act="resume">Devam et</button><button data-act="settings">Ayarlar</button><button data-act="controls">Kontroller</button><button data-act="restart">Geceyi baştan al</button><button data-act="quit">Ana menüye dön</button></nav></section>
 <section id="dead" hidden><h2 id="deadText"></h2><p id="deadStat"></p><button id="deadResume" data-act="retry">Kaldığın yerden al</button><button data-act="restart">Geceyi baştan al</button><button data-act="quit">Ana menüye dön</button></section>
-<section id="touch" hidden><div id="stick"><i></i></div><div id="tButtons"><button data-key="KeyE">E</button><button data-key="Focus">Odak</button><button data-key="KeyF">Fener</button><button data-key="ShiftLeft">Koş</button><button data-key="KeyR">Pil</button><button data-key="KeyG">Fişek</button><button data-key="KeyH">Sargı</button><button data-key="KeyT">Tuz</button><button data-key="KeyM">Harita</button></div></section>
+<section id="touch" hidden><div id="stick"><i></i></div><div id="tButtons"><button data-key="KeyE">E</button><button data-key="Focus">Odak</button><button data-key="KeyF">Fener</button><button data-key="ShiftLeft">Koş</button><button data-key="KeyR">Pil</button><button data-key="KeyG">Fişek</button><button data-key="KeyH">Sargı</button><button data-key="KeyT">Tuz</button><button data-key="KeyC">Eğil</button><button data-key="Space">Zıpla</button><button data-key="KeyM">Harita</button><button data-key="KeyP">Dur</button></div></section>
 <noscript>Bu oyun için JavaScript gerekiyor.</noscript>
 <script type="module" src="src/main.js"></script>
 </body>

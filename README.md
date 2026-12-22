@@ -46,7 +46,7 @@ Oyun kolu da çalışır: sol çubuk yürür, sağ çubuk bakar, LT odaklar, RT 
 - **Meltem**: dördüncü gecenin geri dönüşünde 1951'e, batan geminin güvertesine geçersin.
 - **Tuz** döküp çemberin içinde dur, ölüler giremez. **Hurda** topla, gündüz atölyede fenerini, çizmeni, paltonu geliştir.
 - On dört başarım, gizli bir sahne, ses altyazıları.
-- Her gece hava, görev ve tehdit değişir. Bazı geceler kuleye yıldırım düşer, bazılarında deniz bir an çekilir ve hepsi birden gelir. Bitirince havası durmadan değişen **Sonsuz Gece** açılır. Üç zorluk seviyesi var.
+- Her gece hava, görev ve tehdit değişir. Bazı geceler kuleye yıldırım düşer, bazılarında deniz bir an çekilir ve hepsi birden gelir. Bitirince havası durmadan değişen **Sonsuz Gece** açılır. Üç zorluk seviyesi var. Türkçe ve İngilizce oynanır.
 
 ## Teknik
 

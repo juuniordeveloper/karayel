@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { Sound } from './audio.js';
 import { prepareBody, BODIES } from './creature.js';
 import { Game } from './game.js';
+import { initLanguage } from './lang.js';
 import { Player } from './player.js';
 import { Post } from './post.js';
 import { NIGHTS, NOTES } from './story.js';
@@ -24,7 +25,7 @@ const isTouch = matchMedia('(pointer: coarse)').matches;
 const params = new URLSearchParams(location.search);
 
 const settings = (() => {
-  const base = { quality: isTouch ? 'low' : 'high', difficulty: 'normal', volume: 0.8, sens: 1, fov: 74, bright: 1.05, invert: false, calm: false, captions: false };
+  const base = { quality: isTouch ? 'low' : 'high', difficulty: 'normal', volume: 0.8, sens: 1, fov: 74, bright: 1.05, invert: false, calm: false, captions: false, lang: navigator.language?.startsWith('tr') ? 'tr' : 'en' };
   try { return { ...base, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') }; } catch { return base; }
 })();
 if (params.has('q') && QUALITY[params.get('q')]) settings.quality = params.get('q');
@@ -80,14 +81,15 @@ class Input {
     document.getElementById('touch').hidden = false;
     const stick = document.getElementById('stick'), knob = stick.firstElementChild;
     const active = new Map();
-    addEventListener('touchstart', (e) => { for (const t of e.changedTouches) { const key = t.target.dataset?.key; active.set(t.identifier, { kind: key ? 'key' : stick.contains(t.target) ? 'stick' : t.target === this.canvas || t.target.id === 'touch' ? 'look' : 'ui', key, x: t.clientX, y: t.clientY }); if (key === 'Focus') this.focus = true; else if (key) { this.keys.add(key); this.onKey(key); } } }, { passive: true });
+    addEventListener('touchstart', (e) => { for (const t of e.changedTouches) { const key = t.target.dataset?.key; active.set(t.identifier, { kind: key ? 'key' : stick.contains(t.target) ? 'stick' : t.target === this.canvas || t.target.id === 'touch' ? 'look' : 'ui', key, x: t.clientX, y: t.clientY }); if (key === 'Focus') this.focus = true; else if (key === 'KeyC') { if (!this.keys.delete(key)) this.keys.add(key); t.target.classList.toggle('held', this.keys.has(key)); } else if (key) { this.keys.add(key); this.onKey(key); } } }, { passive: true });
     addEventListener('touchmove', (e) => { for (const t of e.changedTouches) { const a = active.get(t.identifier); if (!a) continue; if (a.kind === 'look') { this.onLook((t.clientX - a.x) * 2.2, (t.clientY - a.y) * 2.2); a.x = t.clientX; a.y = t.clientY; } if (a.kind === 'stick') { const r = stick.getBoundingClientRect(); const x = clamp((t.clientX - r.left - 62) / 50, -1, 1), z = clamp((t.clientY - r.top - 62) / 50, -1, 1); this.stick = { x, z }; knob.style.transform = `translate(${x * 34}px, ${z * 34}px)`; } } }, { passive: true });
-    const end = (e) => { for (const t of e.changedTouches) { const a = active.get(t.identifier); active.delete(t.identifier); if (a?.kind === 'stick') { this.stick = { x: 0, z: 0 }; knob.style.transform = ''; } if (a?.key === 'Focus') this.focus = false; else if (a?.key) this.keys.delete(a.key); } };
+    const end = (e) => { for (const t of e.changedTouches) { const a = active.get(t.identifier); active.delete(t.identifier); if (a?.kind === 'stick') { this.stick = { x: 0, z: 0 }; knob.style.transform = ''; } if (a?.key === 'Focus') this.focus = false; else if (a?.key && a.key !== 'KeyC') this.keys.delete(a.key); } };
     addEventListener('touchend', end); addEventListener('touchcancel', end);
   }
 }
 
 async function boot() {
+  initLanguage(params.get('lang') ?? settings.lang);
   const ui = new UI();
   const canvas = document.getElementById('view');
   const quality = QUALITY[settings.quality];
@@ -214,6 +216,8 @@ function bindSettings(ui, s, changed, game) {
   const bind = (id, key, prop = 'value', cast = Number) => { const el = $(id); el[prop] = s[key]; el.addEventListener('input', () => { s[key] = cast(el[prop]); changed(); }); };
   bind('optVolume', 'volume'); bind('optSens', 'sens'); bind('optFov', 'fov'); bind('optBright', 'bright');
   bind('optInvert', 'invert', 'checked', Boolean); bind('optShake', 'calm', 'checked', Boolean); bind('optCaptions', 'captions', 'checked', Boolean); bind('optDifficulty', 'difficulty', 'value', String); bind('optQuality', 'quality', 'value', String);
+  bind('optLang', 'lang', 'value', String);
+  $('optLang').addEventListener('change', () => { if (game.state === 'menu') location.reload(); else $('qualityNote').textContent = 'Dil değişikliği sayfa yenilenince uygulanır.'; });
   $('optQuality').addEventListener('change', () => { $('qualityNote').textContent = 'Kalite değişikliği sayfa yenilenince uygulanır.'; });
   $('optDifficulty').addEventListener('change', () => { if (game.state === 'play') $('qualityNote').textContent = 'Zorluk hemen geçerli.'; });
 }
