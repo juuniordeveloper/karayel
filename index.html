@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KARAYEL — Feneri söndürme</title>
+<meta name="description" content="Karadeniz'de bir ada, yedi gece ve sönmemesi gereken bir fener. Tarayıcıda çalışan birinci şahıs korku ve hayatta kalma oyunu.">
+<meta name="theme-color" content="#05080a">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%2305080a'/><path d='M16 9 32 3v12z' fill='%23ffb35c' opacity='.8'/><path d='M12 12h8l2 18H10z' fill='%23d9d4c7'/><circle cx='16' cy='9' r='3.4' fill='%23ffb35c'/></svg>">
+<link rel="stylesheet" href="styles/main.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body data-state="loading">
+<canvas id="view" aria-label="Oyun ekranı"></canvas>
+
+<section id="loading"><p id="loadText">Deniz hazırlanıyor</p><div class="line"><i id="loadBar"></i></div></section>
+
+<section id="menu">
+  <header><h1>KARAYEL</h1><p>Işık sönmesin.</p></header>
+  <nav id="menuNav"></nav>
+  <footer>Kulaklıkla, karanlıkta oynayın. Korku ve ani sesler içerir.</footer>
+</section>
+
+<section id="settings" class="sheet" hidden>
+  <h2>Ayarlar</h2>
+  <label>Görüntü kalitesi<select id="optQuality"><option value="low">Düşük</option><option value="medium">Orta</option><option value="high">Yüksek</option><option value="ultra">Ultra</option></select></label>
+  <label>Zorluk<select id="optDifficulty"><option value="story">Hikâye</option><option value="normal">Bekçi</option><option value="hard">Karayel</option></select></label>
+  <label>Ses<input id="optVolume" type="range" min="0" max="1" step="0.02"></label>
+  <label>Fare hassasiyeti<input id="optSens" type="range" min="0.2" max="2.5" step="0.05"></label>
+  <label>Görüş açısı<input id="optFov" type="range" min="60" max="95" step="1"></label>
+  <label>Parlaklık<input id="optBright" type="range" min="0.75" max="1.5" step="0.01"></label>
+  <label class="check"><input id="optInvert" type="checkbox">Dikey bakışı ters çevir</label>
+  <label class="check"><input id="optShake" type="checkbox">Kamera sarsıntısını azalt</label>
+  <p id="qualityNote" class="small"></p>
+  <button data-act="closeSettings">Geri dön</button>
+</section>
+
+<section id="controls" class="sheet" hidden>
+  <h2>Kontroller</h2>
+  <dl>
+    <dt>W A S D</dt><dd>Yürü</dd><dt>Shift</dt><dd>Koş</dd><dt>C</dt><dd>Eğil</dd><dt>Boşluk</dt><dd>Zıpla</dd>
+    <dt>F</dt><dd>El feneri</dd><dt>Sağ tık</dt><dd>Işığı odakla ve yak</dd><dt>R</dt><dd>Pil değiştir</dd><dt>G</dt><dd>İşaret fişeği at</dd>
+    <dt>H</dt><dd>Yarayı sar</dd><dt>E</dt><dd>Al, oku, kullan</dd><dt>M</dt><dd>Ada haritası</dd><dt>J</dt><dd>Bulunan yazılar</dd>
+  </dl>
+  <button data-act="closeControls">Geri dön</button>
+</section>
+
+<section id="hud" aria-live="off">
+  <div id="goal"><span id="goalText"></span><small id="goalSub"></small></div>
+  <div id="lampHud"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9h6l2 13H7z"/><path d="M8 9h8M9.5 5h5v4h-5zM12 2v3"/></svg><div class="line"><i id="fuelBar"></i></div><span id="clock">00:00</span></div>
+  <div id="cross"></div>
+  <div id="prompt" hidden><b>E</b><span id="promptText"></span><i id="promptBar"></i></div>
+  <div id="vitals">
+    <div class="vital" id="vHealth"><span>Can</span><div class="line"><i></i></div></div>
+    <div class="vital" id="vSanity"><span>Akıl</span><div class="line"><i></i></div></div>
+    <div class="vital" id="vStamina"><span>Nefes</span><div class="line"><i></i></div></div>
+  </div>
+  <div id="gear">
+    <div class="torch"><span>El feneri</span><div class="line"><i id="batteryBar"></i></div></div>
+    <ul id="items"></ul>
+  </div>
+  <p id="subtitle"></p>
+  <p id="toast"></p>
+</section>
+
+<section id="cards"><div id="cardText"></div></section>
+<section id="note" hidden><article><h3 id="noteTitle"></h3><p id="noteBody"></p><footer id="noteFrom"></footer></article><button data-act="closeNote">Kapat</button></section>
+<section id="journal" class="sheet" hidden><h2>Bulunan yazılar</h2><ol id="journalList"></ol><button data-act="closeJournal">Kapat</button></section>
+<section id="map" hidden><canvas id="mapCanvas" width="900" height="900"></canvas></section>
+<section id="pause" class="sheet" hidden><h2>Duraklatıldı</h2><nav><button data-act="resume">Devam et</button><button data-act="settings">Ayarlar</button><button data-act="controls">Kontroller</button><button data-act="restart">Geceyi baştan al</button><button data-act="quit">Ana menüye dön</button></nav></section>
+<section id="dead" hidden><h2 id="deadText"></h2><p id="deadStat"></p><button data-act="retry">Geceyi baştan al</button><button data-act="quit">Ana menüye dön</button></section>
+<section id="touch" hidden><div id="stick"><i></i></div><div id="tButtons"><button data-key="KeyE">E</button><button data-key="Focus">Odak</button><button data-key="KeyF">Fener</button><button data-key="ShiftLeft">Koş</button><button data-key="KeyR">Pil</button><button data-key="KeyG">Fişek</button><button data-key="KeyH">Sargı</button><button data-key="KeyM">Harita</button></div></section>
+<noscript>Bu oyun için JavaScript gerekiyor.</noscript>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
