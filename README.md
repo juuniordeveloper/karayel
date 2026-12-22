@@ -32,6 +32,8 @@ Sonra `http://localhost:8080` adresine git. (`index.html` dosyasına çift tıkl
 | `E` | Al, oku, kullan | `H` | Yarayı sar |
 | `M` | Harita | `J` | Bulunan yazılar |
 
+Oyun kolu da çalışır: sol çubuk yürür, sağ çubuk bakar, LT odaklar, RT koşar, X kullanır.
+
 ## Oynanış
 
 - **Lamba** gazyağı yakar. Bidonları adadan topla, 20 metrelik merdiveni çık, hazneyi doldur. Lamba yanarken kuleye giremezler; dönen huzme değdiğini yakar.

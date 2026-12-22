@@ -142,6 +142,16 @@ const metal = () => bake((u, v) => {
   return { c, h: 0.4 + rust * (f - 0.3) * 0.7, r: 0.42 + rust * 0.48 };
 }, { strength: 2 });
 
+/** Çürümüş gemi sacı: alfa kanalında pas delikleri. */
+const hull = () => bake((u, v) => {
+  const f = fbm(u * 8, v * 8, 6, 8);
+  const rust = smoothstep(0.36, 0.6, fbm(u * 4 + 2, v * 4 + 7, 6, 4));
+  const hole = fbm(u * 5 + 13, v * 5 + 4, 6, 5);
+  const seam = smoothstep(0.012, 0.0, Math.abs((v * 6) % 1 - 0.5) / 6) + smoothstep(0.01, 0, Math.abs((u * 4) % 1 - 0.5) / 4);
+  const c = mix3([0.16, 0.19, 0.2], mix3([0.17, 0.08, 0.045], [0.4, 0.2, 0.1], f), Math.max(rust, smoothstep(0.54, 0.62, hole)));
+  return { c: c.map((x) => x * (1 - seam * 0.45)), h: 0.5 + rust * (f - 0.3) * 0.6 + seam * 0.25, r: 0.5 + rust * 0.4, a: hole > 0.645 ? 0 : 1 };
+}, { strength: 2.4 });
+
 const bark = () => bake((u, v) => {
   const w = fbm(u * 5, v * 3, 4, 0) * 0.9;
   const r = Math.pow(ridge(u * 12 + w * 2, v * 3, 4, 0), 1.6);
@@ -273,7 +283,7 @@ const noiseTexture = () => {
   return t;
 };
 
-const BUILDERS = { noise: noiseTexture, rock, ground, sand, dirt, wood, plaster, stone, metal, bark, roof, skin, pineBranch, glow, smoke };
+const BUILDERS = { noise: noiseTexture, rock, ground, sand, dirt, wood, plaster, stone, metal, hull, bark, roof, skin, pineBranch, glow, smoke };
 
 export const tex = {};
 

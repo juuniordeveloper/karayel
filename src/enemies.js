@@ -363,6 +363,11 @@ export class Horde {
       const dx = e.pos.x - o.pos.x, dz = e.pos.z - o.pos.z, d = Math.hypot(dx, dz), min = e.spec.radius + o.spec.radius + 0.25;
       if (d > 0.001 && d < min) { e.pos.x += (dx / d) * (min - d) * 0.5; e.pos.z += (dz / d) * (min - d) * 0.5; }
     }
+    e.strideLeft = (e.strideLeft ?? 1) - e.speed * dt;
+    if (e.strideLeft <= 0 && e.dist < 26) {
+      e.strideLeft = e.type === 'captain' ? 1.7 : e.spec.crawl ? 0.8 : 0.95;
+      this.world.audio.footfall(e.pos, e.type === 'captain' ? 2.6 : e.type === 'bloated' ? 1.6 : e.type === 'bride' ? 0.5 : 1, e.spec.crawl);
+    }
     physics.resolve(e.pos, e.spec.radius * 0.8, 1.5);
     lighthouse.resolve(e.pos, e.spec.radius);
     const g = physics.ground(e.pos.x, e.pos.z, e.pos.y + 0.4);

@@ -49,6 +49,25 @@ class Input {
   unlock() { this.wanted = false; if (document.pointerLockElement) document.exitPointerLock(); }
   down(code) { return this.keys.has(code); }
 
+  /** Oyun kolu: sol çubuk yürür, sağ çubuk bakar, LT odaklar. */
+  pollPad(dt) {
+    const pad = [...(navigator.getGamepads?.() ?? [])].find((p) => p?.connected && p.mapping === 'standard');
+    if (!pad) return;
+    const dz = (v) => (Math.abs(v) < 0.16 ? 0 : v);
+    this.stick = { x: dz(pad.axes[0]), z: dz(pad.axes[1]) };
+    const lx = dz(pad.axes[2]), ly = dz(pad.axes[3]);
+    if (lx || ly) this.onLook(lx * Math.abs(lx) * 1500 * dt, ly * Math.abs(ly) * 1000 * dt);
+    const map = { 0: 'Space', 1: 'KeyC', 2: 'KeyE', 3: 'KeyF', 4: 'KeyG', 5: 'KeyR', 6: 'Focus', 7: 'ShiftLeft', 8: 'KeyM', 9: 'KeyP', 12: 'KeyJ', 13: 'KeyH' };
+    this.padDown ??= {};
+    for (const [i, code] of Object.entries(map)) {
+      const now = !!pad.buttons[i]?.pressed, was = !!this.padDown[i];
+      if (now === was) continue;
+      this.padDown[i] = now;
+      if (code === 'Focus') this.focus = now;
+      else if (now) { this.keys.add(code); this.onKey(code); } else this.keys.delete(code);
+    }
+  }
+
   move() {
     const k = (a, b) => (this.down(a) || this.down(b) ? 1 : 0);
     return {
@@ -145,6 +164,7 @@ async function boot() {
     const raw = now - last;
     last = now;
     const dt = Math.min(raw / 1000, 0.05);
+    input.pollPad(dt);
     if (!game.paused) time += dt;
     if (!game.paused) game.update(dt, time, camera);
     renderer.info.reset();

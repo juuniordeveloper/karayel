@@ -187,6 +187,13 @@ export class Sound {
     S[name]?.();
   }
 
+  /** Canavar adımı: ıslak, ağır, yönü kulaktan seçilir. */
+  footfall(pos, weight, quick) {
+    if (!this.ctx) return;
+    this.burst({ pos, buf: this.brownBuf, type: 'lowpass', f: quick ? 900 : 420, f2: 90, dur: quick ? 0.07 : 0.16, gain: 1.1 * weight, ref: 3, wet: 0.15 });
+    if (!quick) this.burst({ pos, f: 1300 + Math.random() * 900, f2: 500, q: 1.5, dur: 0.12, gain: 0.16 * weight, ref: 3, wet: 0.2 });
+  }
+
   /** Her karede çevre seslerini oyun durumuna göre ayarlar. */
   update(dt, s) {
     if (!this.ctx) return;

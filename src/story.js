@@ -68,6 +68,11 @@ Onlar ışığa yüzüyordu, evlat. Otuz dört senedir hâlâ yüzüyorlar. Iş�
 Lambayı söndürüp şapelin çanını çalarsan sesi bulurlar, belki toprağı da. Ya da yakmaya devam edersin; ada bekçisiz kalmaz. Ben ikisine de cesaret edemedim.
 
 Annen dördüncü sırada, isimsiz taşta yatıyor.` },
+  mother: { title: 'İsimsiz taş', from: 'Taşın arkası, çok küçük harflerle', body: `Oğlum mu kızım mı büyüdü bilmem.
+Kürek çekerken arkama bakmadım, bakarsam bırakmazdı.
+
+Üşüdüysen atkım filikada.
+Işığı görürsen bana da söyle.` },
   lullaby: { title: 'Bebek patiğinin içindeki not', from: 'Kurşun kalem', body: `Uyanırsa söyleyin, annesi hemen arkadaki sandalda.` },
   carving: { title: 'Dikilitaştaki kazıma', from: 'Eski yazı', body: `Deniz aldığını geri verir.
 Verdiğini geri alır.

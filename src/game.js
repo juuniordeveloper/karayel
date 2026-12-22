@@ -201,6 +201,10 @@ export class Game {
       labelFn: () => (this.player.sanity < 70 && !this.horde.list.some((e) => e.dist < 25) ? 'Gözlerini dinlendir' : null),
       use: () => { this.player.sanity = Math.min(100, this.player.sanity + 35); this.time = Math.min(this.time + 8, this.night.length); this.fade = 1; this.ui.say('Bir an. Yalnızca bir an kapattım.'); },
     });
+    if (this.index === NIGHTS.length - 1 && !this.endless) {
+      const grave = { pos: spots.mother, reach: 2.6, hold: 1.5, labelFn: () => (this.stepIndex > 0 ? 'Taşın önünde diz çök' : null), use: () => this.visitMother(grave) };
+      this.interact.push(grave);
+    }
     for (const [id, spot] of this.night.notes ?? []) this.addNote(id, spot);
   }
 
@@ -229,6 +233,16 @@ export class Game {
     const f = this.afterNote;
     this.afterNote = null;
     f?.();
+  }
+
+  /** Gizli an: annenin mezarı. Aklı ve canı tazeler, dinlenme sonunun kapısını hatırlatır. */
+  visitMother(grave) {
+    this.remove(grave);
+    this.player.sanity = 100;
+    this.player.healing = 100;
+    this.audio.play('sigh', grave.pos);
+    this.horde.list.forEach((e) => { e.stun = 6; e.memory = 0; });
+    this.readNote('mother', () => this.ui.say('Rüzgâr bir an durdu. Çanı düşündüm.', 6));
   }
 
   /* ---------- Lamba ve çan ---------- */

@@ -260,6 +260,10 @@ function buildGraves(ctx) {
       i++;
     }
   }
+  // Dördüncü sıradaki isimsiz taş
+  b.add('rock', boxGeo(0.5, 0.62, 0.15, 0, 0.3, 0, 0.7).rotateZ(0.05).translate(7.6, 0, 3.4));
+  b.add('dirt', new THREE.SphereGeometry(0.5, 12, 6, 0, TAU, 0, Math.PI / 2).scale(0.95, 0.35, 1.9).translate(7.6, -0.05, 4.4));
+  b.solid(7.6, 3.4, 0.3, 0.12, 0, 1);
   // Anıt
   b.box('rock', 1.9, 0.3, 1.9, 0, 0.12, 0, { solid: true });
   b.box('rock', 1.3, 0.45, 1.3, 0, 0.45, 0);
@@ -286,7 +290,7 @@ function buildGraves(ctx) {
   ctx.lights.push({ pos: b.world(0.1, 1.1, 1.0), color: CANDLE, intensity: 2.6, range: 7, flicker: 0.4 });
   Object.assign(ctx.spots, {
     memorial: b.world(0, 0.75, 0.7), nermin: b.world(1.35, 0.05, -5.0), graveEdge: b.world(-6.5, 0.05, 1.6), graveTag: b.world(4.3, 0.05, 4.7),
-    graveGate: b.world(4.1, 0, 10.6),
+    graveGate: b.world(4.1, 0, 10.6), mother: b.world(7.6, 0.45, 3.6),
   });
 }
 
@@ -409,7 +413,6 @@ function buildWreck(ctx) {
     }
     for (let i = 0; i < N; i++) {
       for (let j = 0; j < M; j++) {
-        if (noise2(i * 0.9 + z0 * 30, j * 0.8) > 0.8) continue;
         const a = i * (M + 1) + j;
         idx.push(a, a + 1, a + M + 1, a + 1, a + M + 2, a + M + 1);
       }
@@ -419,7 +422,7 @@ function buildWreck(ctx) {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
     g.setIndex(idx); g.computeVertexNormals();
     const place = (q) => q.rotateZ(roll).rotateY(yaw).translate(ox, sink, oz);
-    b.add(material('metal', { side: THREE.DoubleSide }), place(g));
+    b.add(material('hull', { side: THREE.DoubleSide, alphaTest: 0.5, metalness: 0.35, roughness: 0.7 }), place(g));
     // Kaburgalar
     for (let i = 1; i < N; i += 2) {
       const pts = [];
