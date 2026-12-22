@@ -418,6 +418,9 @@ export class Game {
     this.state = 'dead';
     this.noteOpen = false; this.ui.show('note', false);
     this.audio.play('jump');
+    this.ui.state('intro');
+    this.ui.prompt(null);
+    this.ui.show('map', false);
     this.deathCam = { source, t: 0 };
     await wait(1.5);
     if (token !== this.token) return;
@@ -513,6 +516,7 @@ export class Game {
     if (wasLit && !L.lit && !this.extinguished) { this.audio.play('lampOut'); this.ui.say('Işık gitti.', 4); }
     this.updateInteract(dt);
     this.updateGoal();
+    if (this.index === 0) this.hints();
     const progress = this.endless ? Math.min(2.2, this.time / 260) : clamp(this.time / n.length);
     if (this.stepIndex >= (n.spawn.afterStep ?? 0)) {
       this.horde.direct(dt / this.diff.spawn, { ...n.spawn, max: n.spawn.max * this.diff.max }, p, L.lit && this.lensOk, progress);
@@ -522,6 +526,24 @@ export class Game {
     this.events2 = (this.events2 ?? []).filter((e) => !e.done && e.token === this.token);
     if (!this.endless && this.time >= n.length && !this.extinguished) { if (this.index === NIGHTS.length - 1) this.finish('keeper'); else this.dawn(); }
     for (const it of this.interact) if (it.mesh) it.mesh.userData.glint.material.opacity = 0.1 + 0.1 * Math.sin(t * 2.3 + it.pos.x);
+  }
+
+  /** İlk gece: tuşları yalnızca gerektiği anda öğretir. */
+  hints() {
+    const near = this.horde.list.find((e) => e.dist < 22 && e.state !== 'dead' && e.state !== 'rise');
+    const list = [
+      ['move', () => true, 'Shift ile koş, M ile haritaya bak'],
+      ['climb', () => this.player.inv.oil > 0, 'Bidonu kulenin tepesindeki lambaya götür'],
+      ['focus', () => near, 'Sağ tıkla ışığı odakla ve yak'],
+      ['battery', () => this.player.torch.battery < 30 && this.player.inv.battery > 0, 'R ile pili değiştir'],
+      ['heal', () => this.player.health < 60 && this.player.inv.bandage > 0, 'H ile yaranı sar'],
+      ['flare', () => this.player.health < 45 && this.player.inv.flare > 0, 'G ile işaret fişeği at, uzaklaşırlar'],
+    ];
+    if (this.ui.toastTimer > 0) return;
+    const h = list.find(([id, when]) => !this.hinted?.has(id) && when());
+    if (!h) return;
+    this.hinted = new Set([...(this.hinted ?? []), h[0]]);
+    this.ui.toast(h[2], 5);
   }
 
   specials(dt) {

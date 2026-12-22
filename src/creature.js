@@ -328,12 +328,14 @@ function skinMaterial(name) {
     s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vRest; uniform float uDissolve, uBurn; uniform sampler2D uNoiseTex;')
       .replace('#include <map_fragment>', `#include <map_fragment>
         float dn = texture2D(uNoiseTex, vRest.xy * 0.55 + vRest.z * 0.4).r * 0.6 + texture2D(uNoiseTex, vRest.zy * 1.7 + vRest.x).g * 0.4;
-        float cut = uDissolve * 1.15 - 0.12;
+        dn = clamp((dn - 0.28) / 0.44, 0.0, 1.0);
+        float veins = texture2D(uNoiseTex, vRest.xy * 0.42 + vRest.z * 0.5).b;
+        float cut = uDissolve * 1.1 - 0.06;
         if (dn < cut) discard;`)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
-        float rim = smoothstep(0.09, 0.0, dn - cut) * step(0.001, uDissolve);
-        float ember = smoothstep(0.62 - uBurn * 0.32, 0.78 - uBurn * 0.2, dn) * uBurn;
-        totalEmissiveRadiance += vec3(5.0, 2.1, 0.5) * rim * 1.6 + vec3(3.4, 1.0, 0.18) * ember;`);
+        float rim = smoothstep(0.07, 0.0, dn - cut) * step(0.001, uDissolve);
+        float ember = pow(smoothstep(0.8, 1.0, veins), 2.0) * uBurn + smoothstep(0.7, 1.0, dn) * uBurn * 0.18;
+        totalEmissiveRadiance += vec3(5.0, 2.1, 0.5) * rim * 1.6 + vec3(5.0, 1.5, 0.25) * ember;`);
   };
   mat.customProgramCacheKey = () => `creature-${name === 'bride'}`;
   return { mat, uniforms };

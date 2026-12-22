@@ -57,7 +57,7 @@ export class UI {
   }
 
   say(text, seconds = 5) { $('subtitle').textContent = text; $('subtitle').classList.add('on'); this.subTimer = seconds; }
-  toast(text) { $('toast').textContent = text; $('toast').classList.add('on'); this.toastTimer = 2.4; }
+  toast(text, seconds = 2.4) { $('toast').textContent = text; $('toast').classList.add('on'); this.toastTimer = seconds; }
 
   prompt(label, progress = 0) {
     this.show('prompt', !!label);

@@ -181,7 +181,7 @@ export class Player {
     this.bobPhase = ((this.bobPhase ?? 0) + (hs * dt * Math.PI) / stride) % (Math.PI * 200);
     const b = this.bobPhase;
     this.bob = damp(this.bob, amp, 7, dt);
-    const sh = this.shake * this.shake;
+    const sh = this.shake * this.shake * (this.calm ? 0.2 : 1);
     const eye = lerp(EYE, 1.02, this.crouch);
     const right = { x: Math.cos(this.yaw), z: -Math.sin(this.yaw) };
     const side = Math.cos(b) * 0.032 * this.bob;

@@ -5,6 +5,7 @@ import { plantIsland } from './flora.js';
 import { Lighthouse } from './lighthouse.js';
 import { Nav } from './nav.js';
 import { createOcean } from './ocean.js';
+import { Particles } from './particles.js';
 import { Physics } from './physics.js';
 import { U } from './shared.js';
 import { createSky } from './sky.js';
@@ -70,6 +71,7 @@ export class World {
     this.sky = createSky();
     scene.add(this.grass, this.ocean, this.sky);
     this.weather = new Weather(scene, quality);
+    this.particles = new Particles(scene);
     this.moon = new THREE.DirectionalLight(0xffffff, 1);
     this.moon.castShadow = quality.moonShadow > 0;
     this.moon.shadow.mapSize.setScalar(Math.max(quality.moonShadow, 16));
@@ -129,6 +131,7 @@ export class World {
     L.updateGlare(camera);
     this.lampGlow.intensity = L.power * 16;
     this.lights.update(dt, t, camera.position);
+    this.particles.update(dt, U.uWind.value, post.main.height);
     // Ay gölgesi: doku ızgarasına oturtulur ki titremesin.
     const texel = 84 / Math.max(this.quality.moonShadow, 16);
     const c = new THREE.Vector3(Math.round(camera.position.x / texel) * texel, 6, Math.round(camera.position.z / texel) * texel);

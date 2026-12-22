@@ -4,11 +4,11 @@ import { CreatureModel } from './creature.js';
 import { TAU, angleDiff, clamp, damp, lerp } from './util.js';
 
 export const TYPES = {
-  drowned: { hp: 100, walk: 1.15, hunt: 2.35, damage: 22, range: 1.55, sense: 26, radius: 0.35, weight: 1, burn: 1 },
-  bloated: { hp: 230, walk: 0.9, hunt: 1.75, damage: 34, range: 1.7, sense: 22, radius: 0.45, weight: 2, burn: 1 },
-  crawler: { hp: 60, walk: 2.2, hunt: 5.1, damage: 15, range: 1.6, sense: 34, radius: 0.4, weight: 1, burn: 1.1, crawl: 1 },
+  drowned: { hp: 100, walk: 1.7, hunt: 2.35, damage: 22, range: 1.55, sense: 26, radius: 0.35, weight: 1, burn: 1 },
+  bloated: { hp: 230, walk: 1.35, hunt: 1.75, damage: 34, range: 1.7, sense: 22, radius: 0.45, weight: 2, burn: 1 },
+  crawler: { hp: 60, walk: 3.0, hunt: 5.1, damage: 15, range: 1.6, sense: 34, radius: 0.4, weight: 1, burn: 1.1, crawl: 1 },
   bride: { hp: 1e9, walk: 2.5, hunt: 7.2, damage: 45, range: 1.4, sense: 999, radius: 0.3, weight: 0, burn: 0 },
-  captain: { hp: 1e9, walk: 1.6, hunt: 2.75, damage: 55, range: 2.5, sense: 999, radius: 0.5, weight: 0, burn: 0.0 },
+  captain: { hp: 1e9, walk: 2.0, hunt: 2.75, damage: 55, range: 2.5, sense: 999, radius: 0.5, weight: 0, burn: 0.0 },
 };
 
 const WINDUP = 0.45;
@@ -93,6 +93,19 @@ export class Horde {
     return null;
   }
 
+  /** Adanın içinden, oyuncunun arkasından: ıslak topraktan çıkarlar. */
+  inlandPoint(player, min = 26, max = 46) {
+    const { nav, terrain } = this.world;
+    const back = Math.atan2(-player.forward().z, -player.forward().x);
+    for (let i = 0; i < 24; i++) {
+      const a = back + (Math.random() - 0.5) * 3.4, r = min + Math.random() * (max - min);
+      const x = player.pos.x + Math.cos(a) * r, z = player.pos.z + Math.sin(a) * r;
+      const h = terrain.at(x, z), d = nav.distance(x, z);
+      if (h > 0.2 && nav.walkable(x, z) && d < 80 && terrain.padAt(x, z) < 0.5) return new THREE.Vector3(x, h, z);
+    }
+    return null;
+  }
+
   direct(dt, cfg, player, lampOn, progress) {
     if (!cfg || this.calm) return;
     this.timer -= dt * (lampOn ? 1 : 1.8) * lerp(0.75, 1.35, progress);
@@ -100,7 +113,8 @@ export class Horde {
     const max = Math.round(cfg.max * lerp(0.6, 1, progress) + (lampOn ? 0 : 1));
     if (this.timer > 0 || alive >= max) return;
     this.timer = cfg.every * (0.6 + Math.random() * 0.8);
-    const p = this.spawnPoint(player);
+    const inland = Math.random() < lerp(0.3, 0.6, Math.min(1, progress));
+    const p = (inland && this.inlandPoint(player)) || this.spawnPoint(player);
     if (!p) return;
     const entries = Object.entries(cfg.mix);
     let roll = Math.random() * entries.reduce((s, [, w]) => s + w, 0);
@@ -177,6 +191,7 @@ export class Horde {
     if (stun) e.stun = Math.max(e.stun, 0.9);
     if (damage <= 0) return false;
     e.hp -= damage * dt;
+    if (Math.random() < dt * 40) this.world.particles.emit(Math.random() < 0.65 ? 'ember' : 'ash', e.pos.x, head.y, e.pos.z, 1, 0.22, 0.4);
     e.cry = (e.cry ?? 0) - dt;
     if (e.cry <= 0) { e.cry = 0.9 + Math.random(); this.world.audio.play('hurtE', head); }
     if (e.hp <= 0) this.kill(e, head);
@@ -192,6 +207,8 @@ export class Horde {
   }
 
   dissolve(e, dt) {
+    const fx = this.world.particles, h = e.spec.crawl ? 0.45 : e.height * 0.5;
+    if (e.timer < 1.6) { fx.emit('ember', e.pos.x, e.pos.y + h, e.pos.z, Math.random() < 0.8 ? 3 : 1, 0.25, h * 0.8); if (Math.random() < 0.6) fx.emit('ash', e.pos.x, e.pos.y + h, e.pos.z, 1, 0.25, h * 0.7); }
     const u = e.model.uniforms;
     u.uDissolve.value = Math.min(1, e.timer / 1.9);
     u.uBurn.value = 1;
@@ -209,7 +226,7 @@ export class Horde {
     const face = Math.atan2(dx, dz);
     e.wish = null;
     e.wishSpeed = 0;
-    if (e.state === 'rise') { if (e.timer > 2.4) { e.state = 'roam'; e.timer = 0; } return; }
+    if (e.state === 'rise') { if (e.timer < 1.8 && Math.random() < dt * 30) this.world.particles.emit('water', e.pos.x, Math.max(0, e.pos.y) + 0.1, e.pos.z, 2, 0.4, 0.05); if (e.timer > 2.4) { e.state = 'roam'; e.timer = 0; } return; }
 
     if (this.calm) { this.mourn(e, dt, ctx, player); return; }
 
