@@ -14,6 +14,7 @@ export const BODIES = {
   drowned: { hip: 0.92, chest: 1.36, neck: 1.52, head: 1.66, shoulder: 0.2, arm: 0.34, fore: 0.36, hand: 0.2, legW: 0.1, thick: 1, gaunt: 1, bloat: 0.3, cloth: 'rags', cell: 0.021, seed: 1 },
   bloated: { hip: 0.88, chest: 1.3, neck: 1.46, head: 1.58, shoulder: 0.25, arm: 0.33, fore: 0.33, hand: 0.17, legW: 0.13, thick: 1.35, gaunt: 0.2, bloat: 1.5, cloth: 'rags', cell: 0.022, seed: 3 },
   crawler: { hip: 0.9, chest: 1.34, neck: 1.55, head: 1.72, shoulder: 0.19, arm: 0.44, fore: 0.5, hand: 0.27, legW: 0.1, thick: 0.78, gaunt: 1.6, bloat: 0, cloth: 'none', cell: 0.02, seed: 5 },
+  echo: { hip: 1.12, chest: 1.62, neck: 1.86, head: 2.02, shoulder: 0.2, arm: 0.5, fore: 0.56, hand: 0.3, legW: 0.1, thick: 0.85, gaunt: 2, bloat: 0, cloth: 'none', cell: 0.023, seed: 11, blind: true },
   bride: { hip: 0.98, chest: 1.42, neck: 1.6, head: 1.75, shoulder: 0.17, arm: 0.33, fore: 0.36, hand: 0.24, legW: 0.08, thick: 0.8, gaunt: 1.2, bloat: 0, cloth: 'dress', cell: 0.021, seed: 7 },
   captain: { hip: 1.3, chest: 1.98, neck: 2.24, head: 2.42, shoulder: 0.31, arm: 0.58, fore: 0.62, hand: 0.34, legW: 0.13, thick: 1.4, gaunt: 1.1, bloat: 0.1, cloth: 'coat', cell: 0.029, seed: 9 },
 };
@@ -93,9 +94,10 @@ function makeSDF(b, P) {
       h = smin(h, ell(u, v, w, 0, -0.085, 0.045, 0.056, 0.075, 0.055), 0.05);
       h = smin(h, ell(Math.abs(u), v, w, 0.052, -0.02, 0.062, 0.03, 0.018, 0.03), 0.03);
       h = smin(h, ell(Math.abs(u), v, w, 0.03, 0.035, 0.085, 0.035, 0.013, 0.02), 0.02);
-      h = smax(h, -ell(Math.abs(u), v, w, 0.036, 0.008, 0.098, 0.024, 0.021, 0.034), 0.016);
+      // Yankı'nın göz çukuru yoktur; ağzı yüzünü yarar.
+      if (!b.blind) h = smax(h, -ell(Math.abs(u), v, w, 0.036, 0.008, 0.098, 0.024, 0.021, 0.034), 0.016);
       h = smax(h, -ell(u, v, w, 0, -0.035, 0.108, 0.011, 0.018, 0.02), 0.01);
-      h = smax(h, -ell(u, v, w, 0, -0.105, 0.088, 0.031, 0.047, 0.055), 0.014);
+      h = smax(h, -ell(u, v, w, 0, b.blind ? -0.085 : -0.105, 0.088, b.blind ? 0.04 : 0.031, b.blind ? 0.08 : 0.047, 0.06), 0.014);
       d = smin(d, h * hs, 0.02);
     }
     if (b.cloth === 'dress') {
@@ -221,7 +223,7 @@ function buildBody(name) {
     // Renk
     const h = [(p[0]) / 1, p[1] - b.head, p[2] - 0.05];
     const mouth = smoothstep(0.075, 0.03, Math.hypot(h[0], (h[1] + 0.105) * 0.8, h[2] - 0.08));
-    const eye = smoothstep(0.045, 0.018, Math.hypot(Math.abs(h[0]) - 0.036, h[1] - 0.008, h[2] - 0.09));
+    const eye = b.blind ? 0 : smoothstep(0.045, 0.018, Math.hypot(Math.abs(h[0]) - 0.036, h[1] - 0.008, h[2] - 0.09));
     const ext = smoothstep(0.35, 0.05, p[1]) * 0.5 + (Math.abs(p[0]) > b.shoulder + b.arm * 0.5 + b.fore * 0.45 ? 0.45 : 0);
     const n = fbm(p[0] * 9 + 3, p[1] * 7 + p[2] * 8, 4);
     let cloth = 0;
@@ -291,7 +293,7 @@ function appendages(b, P) {
       px += Math.cos(a) * 0.012 + (rng() - 0.5) * 0.02; pz += Math.sin(a) * 0.012 + (rng() - 0.5) * 0.02; py -= len / 4;
     }
   };
-  const hair = { bride: 90, drowned: 34, bloated: 14, crawler: 26, captain: 60 }[Object.keys(BODIES).find((k) => BODIES[k] === b)];
+  const hair = { echo: 8, bride: 90, drowned: 34, bloated: 14, crawler: 26, captain: 60 }[Object.keys(BODIES).find((k) => BODIES[k] === b)];
   for (let i = 0; i < hair; i++) {
     // Yüzün önünü açık bırak
     const a = 0.62 + rng() * (Math.PI * 2 - 1.24) + Math.PI / 2;
@@ -313,7 +315,7 @@ export function prepareBody(name) {
   return bodies.get(name);
 }
 
-const EYE_COLORS = { drowned: [2.2, 3.4, 3.0], bloated: [2.6, 3.0, 1.6], crawler: [4.2, 3.2, 1.4], bride: [3.4, 3.6, 4.4], captain: [7, 2.2, 0.6] };
+const EYE_COLORS = { drowned: [2.2, 3.4, 3.0], bloated: [2.6, 3.0, 1.6], crawler: [4.2, 3.2, 1.4], bride: [3.4, 3.6, 4.4], captain: [7, 2.2, 0.6], echo: [0, 0, 0] };
 
 /** Yanma + çözülme efektli deri malzemesi. */
 function skinMaterial(name) {
@@ -367,7 +369,7 @@ export class CreatureModel {
     const hs = 0.85 + b.thick * 0.15 + (b.chest - 1.36) * 0.35;
     this.eyeColor = new THREE.Color(...EYE_COLORS[name]);
     this.eyeMat = new THREE.MeshBasicMaterial({ color: this.eyeColor.clone() });
-    for (const s of [-1, 1]) {
+    for (const s of b.blind ? [] : [-1, 1]) {
       const e = new THREE.Mesh(new THREE.SphereGeometry(0.0095 * hs, 8, 6), this.eyeMat);
       e.position.set(s * 0.036 * hs, 0.006 * hs, 0.079 * hs);
       this.bones.head.add(e);

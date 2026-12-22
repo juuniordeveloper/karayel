@@ -9,6 +9,7 @@
 | | |
 |---|---|
 | ![Kar gecesi](docs/kar.jpg) | ![Boğulan](docs/bogulan.jpg) |
+| ![Sarnıç](docs/sarnic.jpg) | ![Yankı](docs/yanki.jpg) |
 | ![İskele](docs/iskele.jpg) | ![Son gece](docs/son-gece.jpg) |
 
 ## Çalıştırma
@@ -30,7 +31,8 @@ Sonra `http://localhost:8080` adresine git. (`index.html` dosyasına çift tıkl
 | `C` | Eğil | `R` | Pil değiştir |
 | `Boşluk` | Zıpla | `G` | İşaret fişeği |
 | `E` | Al, oku, kullan | `H` | Yarayı sar |
-| `M` | Harita | `J` | Bulunan yazılar |
+| `T` | Tuz çemberi | `J` | Bulunan yazılar |
+| `M` | Harita | | |
 
 Oyun kolu da çalışır: sol çubuk yürür, sağ çubuk bakar, LT odaklar, RT koşar, X kullanır.
 
@@ -38,8 +40,11 @@ Oyun kolu da çalışır: sol çubuk yürür, sağ çubuk bakar, LT odaklar, RT 
 
 - **Lamba** gazyağı yakar. Bidonları adadan topla, 20 metrelik merdiveni çık, hazneyi doldur. Lamba yanarken kuleye giremezler; dönen huzme değdiğini yakar.
 - **El feneri** odaklanınca silahtır ama pil yer. **Akıl** karanlıkta erir; azaldıkça gördüklerine güvenme.
-- **Beş düşman**, beş ayrı kural: Boğulan, Şişkin, Sürünen, yalnızca bakmadığında hareket eden Gelin ve el fenerinin işlemediği Kaptan.
-- Her gece hava, görev ve tehdit değişir. Bitirince **Sonsuz Gece** açılır. Üç zorluk seviyesi var.
+- **Altı düşman**, altı ayrı kural: Boğulan, Şişkin, Sürünen, yalnızca bakmadığında hareket eden Gelin, el fenerinin işlemediği Kaptan ve gözleri olmayan ama her adımını duyan Yankı.
+- **Sarnıç**: altıncı gece kuyudan adanın altına inilir. Vanalar suyu boşaltır ama bağırarak döner.
+- **Tuz** döküp çemberin içinde dur, ölüler giremez. **Hurda** topla, gündüz atölyede fenerini, çizmeni, paltonu geliştir.
+- On üç başarım, gizli bir sahne, ses altyazıları.
+- Her gece hava, görev ve tehdit değişir. Bazı geceler kuleye yıldırım düşer, bazılarında deniz bir an çekilir ve hepsi birden gelir. Bitirince havası durmadan değişen **Sonsuz Gece** açılır. Üç zorluk seviyesi var.
 
 ## Teknik
 

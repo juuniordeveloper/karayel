@@ -8,6 +8,7 @@ export const TYPES = {
   bloated: { hp: 230, walk: 1.35, hunt: 1.75, damage: 34, range: 1.7, sense: 22, radius: 0.45, weight: 2, burn: 1 },
   crawler: { hp: 60, walk: 3.0, hunt: 5.1, damage: 15, range: 1.6, sense: 34, radius: 0.4, weight: 1, burn: 1.1, crawl: 1 },
   bride: { hp: 1e9, walk: 2.5, hunt: 7.2, damage: 45, range: 1.4, sense: 999, radius: 0.3, weight: 0, burn: 0 },
+  echo: { hp: 1e9, walk: 1.5, hunt: 4.6, damage: 60, range: 1.9, sense: 0, radius: 0.35, weight: 0, burn: 0 },
   captain: { hp: 1e9, walk: 2.0, hunt: 2.75, damage: 55, range: 2.5, sense: 999, radius: 0.5, weight: 0, burn: 0.0 },
 };
 
@@ -142,11 +143,13 @@ export class Horde {
       burning = this.applyLight(e, dt, player, ctx, d) || burning;
       if (e.state === 'dead') continue;
       this.think(e, dt, t, player, ctx, { dx, dz, dy, d });
-      this.move(e, dt, player, ctx);
+      this.move(e, dt);
+      ctx.salts?.repel(e);
       e.voice -= dt;
       if (e.voice <= 0 && d < 45) {
-        e.voice = 4 + Math.random() * 8;
-        const s = { drowned: Math.random() < 0.5 ? 'moan' : 'gurgle', bloated: 'gurgle', crawler: 'click2', bride: 'sing', captain: 'moan' }[e.type];
+        e.voice = e.type === 'echo' ? 3 + Math.random() * 2.5 : 4 + Math.random() * 8;
+        const s = { drowned: Math.random() < 0.5 ? 'moan' : 'gurgle', bloated: 'gurgle', crawler: 'click2', bride: 'sing', captain: 'moan', echo: 'click2' }[e.type];
+        if (e.type === 'echo') this.world.cistern.ping.value.set(e.pos.x, e.pos.z, t);
         audio.play(s, e.headPos(), e.type === 'captain' ? 1.6 : 1);
       }
       this.pose(e, dt, t);
@@ -156,6 +159,7 @@ export class Horde {
   }
 
   applyLight(e, dt, player, ctx, d) {
+    if (e.type === 'echo') return false;
     let damage = 0, stun = false;
     e.lit = Math.max(0, e.lit - dt * 4);
     const eye = player.eye();
@@ -168,7 +172,7 @@ export class Horde {
       const near = d < 2.2 ? 0.1 : 0;
       if (c > cone - near && this.world.physics.sees(eye, head)) {
         e.lit = 1;
-        if (player.torch.focus > 0.5) { damage += 46 * clamp(1.35 - d / 20) * e.spec.burn; }
+        if (player.torch.focus > 0.5) { damage += 46 * (player.focusPower ?? 1) * clamp(1.35 - d / 20) * e.spec.burn; }
       }
     }
     // Büyük ışık
@@ -237,6 +241,7 @@ export class Horde {
         e.struck = true;
         if (d < e.spec.range + 0.55 && Math.abs(dy) < 1.8 && Math.abs(angleDiff(face, e.yaw)) < 1.1) {
           player.hurt(e.spec.damage * ctx.damageScale, e);
+          if (e.type === 'echo') { e.stun = 2.8; e.alert = 0; e.goal = null; }
           if (e.type === 'bride') { const p = this.spawnPoint(player, 30, 90); if (p) { e.pos.copy(p); e.state = 'roam'; e.timer = 0; return; } }
         }
       }
@@ -258,6 +263,7 @@ export class Horde {
     }
 
     if (e.type === 'bride') { this.brideThink(e, dt, player, d, face); return; }
+    if (e.type === 'echo') { this.echoThink(e, dt, player, ctx, d, dy); return; }
 
     // Algı: ışık ve gürültü menzili artırır.
     const sense = e.spec.sense * (player.torch.on ? 1.25 : 0.7) * (player.noise > 0.6 ? 1.35 : player.crouch > 0.5 ? 0.5 : 0.9) * (ctx.lampOn ? 1 : 1.5);
@@ -308,6 +314,44 @@ export class Horde {
     if (d < e.spec.range) { e.state = 'attack'; e.timer = WINDUP * 0.6; e.struck = false; this.world.audio.play('scream', chest); return; }
     e.wish = this.world.nav.direction(e.pos.x, e.pos.z);
     e.wishSpeed = d > 26 ? e.spec.walk : e.spec.hunt * 0.72;
+  }
+
+  /** Bir gürültüyü Yankı'lara duyurur. loud: metre cinsinden menzil. */
+  noise(pos, loud) {
+    for (const e of this.list) {
+      if (e.type !== 'echo' || e.state === 'dead') continue;
+      const d = Math.hypot(pos.x - e.pos.x, pos.z - e.pos.z);
+      if (d > loud) continue;
+      if (!(e.alert > 0)) this.world.audio.play('scream', e.headPos(), 0.8);
+      e.alert = 6 + loud * 0.12;
+      e.goal = { x: pos.x, z: pos.z };
+    }
+  }
+
+  /** Kördür: ışık işlemez, yalnızca duyduğu yere gider. */
+  echoThink(e, dt, player, ctx, d, dy) {
+    const { hearNav, cistern } = this.world;
+    const heard = player.noise > 0.75 ? 24 : player.noise > 0.22 ? 9.5 : 1.7;
+    if (d < heard) this.noise(player.pos, d + 0.1);
+    for (const f of ctx.flares) if (f.life > 0 && f.life < 21 && Math.random() < dt * 3) this.noise(f.pos, 30);
+    e.alert = Math.max(0, (e.alert ?? 0) - dt);
+    e.state = e.alert > 0 ? 'hunt' : 'roam';
+    if (d < e.spec.range && Math.abs(dy) < 1.7 && (e.alert > 0 || d < 1.1)) { e.state = 'attack'; e.timer = 0; e.struck = false; return; }
+    const reached = !e.goal || Math.hypot(e.goal.x - e.pos.x, e.goal.z - e.pos.z) < 1.4;
+    if (reached) {
+      e.listen = (e.listen ?? 0) + dt;
+      if (e.listen < (e.alert > 0 ? 1.6 : 2.6)) return;
+      e.listen = 0;
+      // Devriyesi oyuncunun genel çevresine kayar: hep yakında bir yerdedir.
+      const near = cistern.points.filter((p) => { const k = Math.hypot(p.x - player.pos.x, p.z - player.pos.z); return k > 5 && k < 24; });
+      const p = near[Math.floor(Math.random() * near.length)] ?? cistern.points[0];
+      e.goal = { x: p.x, z: p.z };
+    }
+    e.repath = (e.repath ?? 0) - dt;
+    if (e.repath <= 0) { e.repath = 0.3; hearNav.update(e.goal.x, e.goal.z); }
+    e.wish = hearNav.direction(e.pos.x, e.pos.z);
+    if (!e.wish) { e.goal = null; return; }
+    e.wishSpeed = e.alert > 0 ? e.spec.hunt : e.spec.walk;
   }
 
   /** Lamba sönükken kulenin merdivenini tırmanır. */

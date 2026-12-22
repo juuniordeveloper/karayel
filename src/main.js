@@ -24,7 +24,7 @@ const isTouch = matchMedia('(pointer: coarse)').matches;
 const params = new URLSearchParams(location.search);
 
 const settings = (() => {
-  const base = { quality: isTouch ? 'low' : 'high', difficulty: 'normal', volume: 0.8, sens: 1, fov: 74, bright: 1.05, invert: false, calm: false };
+  const base = { quality: isTouch ? 'low' : 'high', difficulty: 'normal', volume: 0.8, sens: 1, fov: 74, bright: 1.05, invert: false, calm: false, captions: false };
   try { return { ...base, ...JSON.parse(localStorage.getItem(SETTINGS_KEY) ?? '{}') }; } catch { return base; }
 })();
 if (params.has('q') && QUALITY[params.get('q')]) settings.quality = params.get('q');
@@ -57,7 +57,7 @@ class Input {
     this.stick = { x: dz(pad.axes[0]), z: dz(pad.axes[1]) };
     const lx = dz(pad.axes[2]), ly = dz(pad.axes[3]);
     if (lx || ly) this.onLook(lx * Math.abs(lx) * 1500 * dt, ly * Math.abs(ly) * 1000 * dt);
-    const map = { 0: 'Space', 1: 'KeyC', 2: 'KeyE', 3: 'KeyF', 4: 'KeyG', 5: 'KeyR', 6: 'Focus', 7: 'ShiftLeft', 8: 'KeyM', 9: 'KeyP', 12: 'KeyJ', 13: 'KeyH' };
+    const map = { 0: 'Space', 1: 'KeyC', 2: 'KeyE', 3: 'KeyF', 4: 'KeyG', 5: 'KeyR', 6: 'Focus', 7: 'ShiftLeft', 8: 'KeyM', 11: 'KeyT', 9: 'KeyP', 12: 'KeyJ', 13: 'KeyH' };
     this.padDown ??= {};
     for (const [i, code] of Object.entries(map)) {
       const now = !!pad.buttons[i]?.pressed, was = !!this.padDown[i];
@@ -143,6 +143,7 @@ async function boot() {
   input.onUnlock = () => { if (game.state === 'play' && !game.noteOpen && !ui.isOpen('journal')) pause(true); };
   input.onKey = (code) => {
     if (game.noteOpen && ['KeyE', 'Escape', 'Space', 'Enter'].includes(code)) { game.useLock = true; game.closeNote(); return; }
+    if (code === 'KeyM' && game.zone && game.state === 'play') { ui.toast('Burası haritada yok'); return; }
     if (code === 'KeyM' && game.state === 'play') ui.show('map', !ui.isOpen('map'));
     if (code === 'KeyJ' && game.state === 'play' && !game.paused) { if (ui.isOpen('journal')) ui.actions.closeJournal(); else { ui.journal(game.save.notes, NOTES); input.unlock(); } }
     if (code === 'KeyP' || (code === 'Escape' && isTouch)) pause(!game.paused);
@@ -154,8 +155,11 @@ async function boot() {
     settings: () => ui.show('settings'), closeSettings: () => ui.show('settings', false), controls: () => ui.show('controls'), closeControls: () => ui.show('controls', false),
     closeNote: () => game.closeNote(), closeJournal: () => { ui.show('journal', false); if (game.state === 'play') input.lock(); },
     openNote: (b) => { ui.show('journal', false); game.readNote(b.dataset.note); },
-    resume: () => pause(false), restart: () => { audio.ctx?.resume(); ui.show('pause', false); begin(game.index, { endless: game.endless, skipIntro: true }); },
-    retry: () => { ui.show('dead', false); begin(game.index, { endless: game.endless, skipIntro: true }); },
+    resume: () => pause(false), restart: () => { audio.ctx?.resume(); ui.show('pause', false); ui.show('dead', false); begin(game.index, { endless: game.endless, skipIntro: true }); },
+    retry: () => { ui.show('dead', false); begin(game.index, { endless: game.endless, skipIntro: true, resume: true }); },
+    buy: (b) => game.buy(b.dataset.upgrade), nextNight: () => { ui.show('day', false); begin(game.save.night); },
+    workshop: () => ui.day({ save: game.save }), closeDay: () => ui.show('day', false),
+    awards: () => ui.awards(game.save.achievements), closeAwards: () => ui.show('awards', false),
     quit: () => { audio.ctx?.resume(); game.paused = false; input.unlock(); game.toMenu(); },
   });
 
@@ -196,6 +200,7 @@ async function warmUp(world, camera, renderer, post, game) {
   camera.position.set(40, 14, 40);
   camera.lookAt(18, 10, -38);
   const models = Object.keys(BODIES).map((n, i) => { const m = new CreatureModel(n); m.root.position.set(36 + i, 8, 34); world.scene.add(m.root); return m; });
+  world.cistern.group.visible = true;
   world.scene.updateMatrixWorld(true);
   renderer.setRenderTarget(post.main);
   await renderer.compileAsync(world.scene, camera).catch((e) => console.warn('Ön derleme atlandı', e));
@@ -208,7 +213,7 @@ function bindSettings(ui, s, changed, game) {
   const $ = (id) => document.getElementById(id);
   const bind = (id, key, prop = 'value', cast = Number) => { const el = $(id); el[prop] = s[key]; el.addEventListener('input', () => { s[key] = cast(el[prop]); changed(); }); };
   bind('optVolume', 'volume'); bind('optSens', 'sens'); bind('optFov', 'fov'); bind('optBright', 'bright');
-  bind('optInvert', 'invert', 'checked', Boolean); bind('optShake', 'calm', 'checked', Boolean); bind('optDifficulty', 'difficulty', 'value', String); bind('optQuality', 'quality', 'value', String);
+  bind('optInvert', 'invert', 'checked', Boolean); bind('optShake', 'calm', 'checked', Boolean); bind('optCaptions', 'captions', 'checked', Boolean); bind('optDifficulty', 'difficulty', 'value', String); bind('optQuality', 'quality', 'value', String);
   $('optQuality').addEventListener('change', () => { $('qualityNote').textContent = 'Kalite değişikliği sayfa yenilenince uygulanır.'; });
   $('optDifficulty').addEventListener('change', () => { if (game.state === 'play') $('qualityNote').textContent = 'Zorluk hemen geçerli.'; });
 }

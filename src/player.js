@@ -34,7 +34,7 @@ export class Player {
   }
 
   makeTorch() {
-    const spot = new THREE.SpotLight(0xffe6c4, 0, 48, 0.5, 0.55, 1.45);
+    const spot = new THREE.SpotLight(0xffe6c4, 0, 48, 0.5, 0.55, 1.0);
     spot.castShadow = true;
     spot.shadow.mapSize.set(1024, 1024);
     spot.shadow.camera.near = 0.25; spot.shadow.camera.far = 40;
@@ -83,7 +83,8 @@ export class Player {
 
   hurt(amount, source) {
     if (this.dead || this.invincible) return;
-    this.health -= amount;
+    this.health -= source ? amount * (this.armor ?? 1) : amount;
+    this.touched = (this.touched ?? 0) + 1;
     this.hurtFlash = 1; this.shake = 1;
     this.sanity = Math.max(0, this.sanity - amount * 0.35);
     this.world.audio.play('hit'); this.world.audio.play('pain');
@@ -93,6 +94,7 @@ export class Player {
 
   surface() {
     const { terrain, lighthouse, physics } = this.world;
+    if (this.world.below) return 'water';
     if (lighthouse.inside(this.pos)) return 'stone';
     if (lighthouse.onTop(this.pos)) return 'metal';
     const h = terrain.at(this.pos.x, this.pos.z);
@@ -113,7 +115,7 @@ export class Player {
     if (ml > 1) { mx /= ml; mz /= ml; }
     this.crouch = damp(this.crouch, input.crouch ? 1 : 0, 9, dt);
     const sprint = input.sprint && ml > 0.1 && mz < 0.3 && this.stamina > 0 && !this.exhausted && this.crouch < 0.4;
-    this.stamina = clamp(this.stamina + (sprint ? -15 : ml > 0.1 ? 9 : 17) * dt, 0, 100);
+    this.stamina = clamp(this.stamina + (sprint ? -15 * (this.tire ?? 1) : ml > 0.1 ? 9 : 17) * dt, 0, 100);
     if (this.stamina <= 0) { this.exhausted = true; audio.play('breath', null, 3); }
     if (this.stamina > 28) this.exhausted = false;
     const speed = (sprint ? SPRINT : lerp(WALK, CROUCH, this.crouch)) * (1 - wading * 0.55) * (this.inv.oil > 1 ? 0.88 : 1) * (this.torch.focus > 0.5 ? 0.72 : 1) * (this.exhausted ? 0.8 : 1);
@@ -160,7 +162,7 @@ export class Player {
 
   updateTorch(dt, t, input) {
     const T = this.torch;
-    if (T.on) T.battery = Math.max(0, T.battery - (T.focus > 0.5 ? BATTERY_FOCUS : BATTERY_IDLE) * dt * (this.drain ?? 1));
+    if (T.on) T.battery = Math.max(0, T.battery - (T.focus > 0.5 ? BATTERY_FOCUS : BATTERY_IDLE) * dt * (this.drain ?? 1) * (this.thrift ?? 1));
     if (T.battery <= 0 && T.on) { T.on = false; this.world.audio.play('click'); }
     T.focus = damp(T.focus, input.focus && T.on ? 1 : 0, 11, dt);
     const low = T.battery < 12 ? (noise2(t * 14, 3) > 0.42 ? 1 : 0.25) : 1;
@@ -170,7 +172,7 @@ export class Player {
     T.power = p * lerp(1, 2.3, T.focus);
     this.spot.angle = lerp(0.5, 0.2, T.focus);
     this.spot.penumbra = lerp(0.65, 0.4, T.focus);
-    this.spot.intensity = p * lerp(150, 760, T.focus);
+    this.spot.intensity = p * lerp(52, 250, T.focus);
     this.fill.intensity = p * 0.9;
     this.glass.color.setRGB(0.05 + p * 6, 0.05 + p * 5, 0.05 + p * 3.6);
   }

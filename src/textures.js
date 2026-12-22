@@ -1,5 +1,6 @@
 // Bütün dokular açılışta kodla üretilir; dışarıdan görsel yüklenmez.
 import * as THREE from 'three';
+import { U } from './shared.js';
 import { clamp, fbm, lerp, makeRng, noise2, ridge, smoothstep, voronoi } from './util.js';
 
 const SIZE = 512;
@@ -132,6 +133,34 @@ const stone = () => bake((u, v) => {
   const c = mix3([0.29, 0.285, 0.27], [0.52, 0.5, 0.46], id * 0.6 + f * 0.4);
   const moss = smoothstep(0.52, 0.7, fbm(u * 6 + 3, v * 6 + 8, 5, 6));
   return { c: mix3(mix3([0.15, 0.14, 0.13], c, m), [0.17, 0.2, 0.11], moss * 0.5), h: m * 0.6 + f * 0.3, r: 0.85 };
+}, { strength: 2.6 });
+
+/** Sarnıç mermeri: damarlı, kireç akıntılı, çatlak. */
+const marble = () => bake((u, v) => {
+  const f = fbm(u * 6, v * 6, 5, 6);
+  const vein = smoothstep(0.9, 0.995, ridge(u * 4 + 1, v * 4 + 3, 5, 4));
+  const run = smoothstep(0.5, 0.75, fbm(u * 18, v * 2, 4, 0));
+  const pit = smoothstep(0.66, 0.74, fbm(u * 26, v * 26, 3, 26));
+  const c = mix3([0.47, 0.46, 0.42], [0.66, 0.64, 0.58], f);
+  const stained = mix3(c, [0.25, 0.28, 0.22], run * 0.55);
+  return { c: mix3(stained, [0.2, 0.19, 0.17], Math.max(vein * 0.6, pit * 0.7)), h: 0.6 + f * 0.3 - vein * 0.12 - pit * 0.14, r: 0.5 };
+}, { strength: 1.5 });
+
+/** İnce Bizans tuğlası ve kalın harç. */
+const brick = () => bake((u, v) => {
+  const ROWS = 16;
+  const row = Math.floor(v * ROWS);
+  const bu = u * 6 + (row % 2) * 0.5;
+  const col = Math.floor(bu) % 6;
+  const wob = (fbm(u * 14, v * 14, 3, 14) - 0.5) * 0.2;
+  const fu = bu - Math.floor(bu) + wob * 0.4;
+  const fv = v * ROWS - row + wob;
+  const m = smoothstep(0.02, 0.07, fu) * smoothstep(0.98, 0.93, fu) * smoothstep(0.16, 0.3, fv) * smoothstep(0.96, 0.84, fv);
+  const id = noise2(col * 7.3 + 4, row * 5.9);
+  const f = fbm(u * 10, v * 10, 5, 10);
+  const lime = smoothstep(0.55, 0.72, fbm(u * 4 + 6, v * 4 + 1, 5, 4));
+  const c = mix3([0.3, 0.29, 0.26], mix3([0.2, 0.14, 0.11], [0.38, 0.27, 0.2], id * 0.7 + f * 0.3), m);
+  return { c: mix3(c, [0.5, 0.5, 0.45], lime * 0.6), h: m * 0.55 + f * 0.35, r: 0.8 };
 }, { strength: 2.6 });
 
 const metal = () => bake((u, v) => {
@@ -283,7 +312,7 @@ const noiseTexture = () => {
   return t;
 };
 
-const BUILDERS = { noise: noiseTexture, rock, ground, sand, dirt, wood, plaster, stone, metal, hull, bark, roof, skin, pineBranch, glow, smoke };
+const BUILDERS = { noise: noiseTexture, rock, ground, sand, dirt, wood, plaster, stone, marble, brick, metal, hull, bark, roof, skin, pineBranch, glow, smoke };
 
 export const tex = {};
 
@@ -301,14 +330,39 @@ export async function buildTextures(onProgress) {
 const cache = new Map();
 
 /** Paylaşılan standart malzeme. */
+/** Dünya konumuna bağlı lekeler doku tekrarını kırar; yağmurda yüzeyler ıslanıp parlar. */
+const BLENDED = ['plaster', 'marble', 'rock'];
+function weathered(name, mat) {
+  const blended = BLENDED.includes(name);
+  mat.onBeforeCompile = (s) => {
+    Object.assign(s.uniforms, { uNoise: U.uNoise, uWet: U.uWet });
+    s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vMacro;')
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        vec4 macroPos = vec4(transformed, 1.0);
+        #ifdef USE_INSTANCING
+          macroPos = instanceMatrix * macroPos;
+        #endif
+        vMacro = (modelMatrix * macroPos).xyz;`);
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vMacro; uniform sampler2D uNoise; uniform float uWet;')
+      .replace('#include <map_fragment>', `#include <map_fragment>
+        float macroA = texture2D(uNoise, (vMacro.xz + vMacro.y * vec2(0.7, -0.4)) * 0.031).r;
+        float macroB = texture2D(uNoise, vec2(vMacro.x + vMacro.z, vMacro.y * 0.16) * 0.21).g;
+        ${blended ? 'diffuseColor.rgb = mix(diffuseColor.rgb, texture2D(map, vMapUv * 0.71 + vec2(0.37, 0.19)).rgb * diffuse, smoothstep(0.42, 0.56, texture2D(uNoise, vMacro.zy * 0.047 + vMacro.x * 0.03).g));' : ''}
+        diffuseColor.rgb *= mix(0.62, 1.22, smoothstep(0.25, 0.75, macroA)) * mix(0.8, 1.1, macroB) * (1.0 - uWet * 0.22);`)
+      .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor *= 1.0 - uWet * (0.25 + 0.3 * macroA);');
+  };
+  mat.customProgramCacheKey = () => `weathered${blended}`;
+  return mat;
+}
+
 export function material(name, opts = {}) {
   const key = name + JSON.stringify(opts);
   if (!cache.has(key)) {
     const t = tex[name];
-    cache.set(key, new THREE.MeshStandardMaterial({
+    cache.set(key, weathered(name, new THREE.MeshStandardMaterial({
       map: t.map, normalMap: t.normalMap, roughnessMap: null, roughness: 0.85, metalness: 0,
       ...(name === 'metal' ? { metalness: 0.55, roughness: 0.6 } : {}), ...opts,
-    }));
+    })));
   }
   return cache.get(key);
 }

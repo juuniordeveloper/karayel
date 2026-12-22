@@ -36,7 +36,7 @@ body[data-state=menu] #menu { opacity: 1; pointer-events: auto; }
 #menuNav .nights button { font-size: 21px; } #menuNav .nights button:disabled { color: rgb(220 214 198 / .2); cursor: default; transform: none; }
 #menu footer { font-size: 14px; color: var(--dim); }
 
-.sheet { inset: 0 auto 0 0; width: min(480px, 100vw); padding: var(--edge); background: rgb(4 7 9 / .93); display: flex; flex-direction: column; gap: 15px; justify-content: center; z-index: 12; overflow: auto; }
+.sheet { inset: 0 auto 0 0; width: min(480px, 100vw); padding: var(--edge); background: rgb(4 7 9 / .965); display: flex; flex-direction: column; gap: 15px; justify-content: center; z-index: 12; overflow: auto; }
 .sheet h2 { font-size: 42px; line-height: 1; margin-bottom: 12px; }
 .sheet label { display: grid; grid-template-columns: 1fr 1.1fr; align-items: center; gap: 16px; }
 .sheet label.check { display: flex; gap: 12px; }
@@ -85,3 +85,16 @@ body[data-state=play] #hud { opacity: 1; }
 #tButtons { position: absolute; right: 16px; bottom: 130px; display: grid; grid-template-columns: repeat(2, 72px); gap: 9px; } #tButtons button { pointer-events: auto; text-align: center; height: 46px; border: 1px solid rgb(220 214 198 / .3); background: rgb(5 8 10 / .4); font-size: 15px; }
 @media (max-width: 720px) { #goal { max-width: 52vw; font-size: 15px; } #lampHud { grid-template-columns: 22px 60px auto; } #gear { width: 150px; } #vitals { width: 140px; } #note article { padding: 28px 24px; } #noteBody { font-size: 22px; } .sheet label { grid-template-columns: 1fr; gap: 4px; } }
 @media (prefers-reduced-motion: reduce) { #goal.new, .vital.low { animation: none; } #menuNav button { transition: none; } }
+
+.sheet.wide { width: min(620px, 100vw); justify-content: safe center; }
+#day { background: linear-gradient(90deg, rgb(4 7 9 / .96) 70%, rgb(4 7 9 / .82)); }
+#day h3 { font-size: 27px; display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid rgb(220 214 198 / .16); padding-bottom: 6px; } #dayScrap { color: var(--lamp); font-size: 21px; }
+#dayStats { grid-template-columns: 1fr auto; } #dayStats dt { color: var(--dim); } #dayStats dd { text-align: right; font-variant-numeric: tabular-nums; }
+#upgrades, #awardList { list-style: none; padding: 0; display: grid; gap: 2px; }
+#upgrades button { width: 100%; display: grid; grid-template-columns: 1fr auto; gap: 0 18px; font: 21px/1.3 Forum, serif; padding: 7px 0; } #upgrades small, #awardList small { font: 15px/1.35 Spectral, serif; color: var(--dim); }
+#upgrades i { font: 13px/1.3 Spectral, serif; letter-spacing: .3em; color: var(--lamp); grid-area: 1 / 2; text-align: right; align-self: center; } #upgrades b { font: 15px Spectral, serif; text-align: right; color: var(--lamp); }
+#upgrades button:disabled { cursor: default; } #upgrades button:disabled span, #upgrades button:disabled b { color: var(--dim); }
+#awardList { gap: 9px; } #awardList li { opacity: .42; } #awardList li.got { opacity: 1; } #awardList span { display: block; font: 21px/1.2 Forum, serif; } #awardList .got span { color: var(--lamp); }
+#award { position: fixed; right: var(--edge); top: 15%; z-index: 13; text-align: right; opacity: 0; pointer-events: none; text-shadow: 0 0 8px #000; } #award small { display: block; color: var(--dim); font-size: 14px; } #award b { font: 27px Forum, serif; color: var(--lamp); } #award.on { animation: award 5.5s; }
+@keyframes award { 0% { opacity: 0; transform: translateX(24px); } 9%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
+#captions { position: absolute; left: 50%; bottom: 6%; transform: translateX(-50%); list-style: none; padding: 0; text-align: center; font-size: 16px; color: #b9c4c2; }

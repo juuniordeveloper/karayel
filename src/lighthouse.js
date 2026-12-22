@@ -59,7 +59,7 @@ export class Lighthouse {
     ring(rAt(dh), OUTER1, dh, TOP, 0, TAU, false, 'plaster');
     ring(INNER, INNER, 0, dh, start, len, true, 'stone');
     ring(INNER, INNER, dh, TOP, 0, TAU, true, 'stone');
-    const red = new THREE.MeshStandardMaterial({ map: tex.plaster.map, normalMap: tex.plaster.normalMap, color: 0x8e2a22, roughness: 0.75 });
+    const red = material('plaster', { color: 0x8e2a22, roughness: 0.75 });
     for (const [y0, y1] of [[5.5, 9], [13.5, 17]]) ring(rAt(y0) + 0.02, rAt(y1) + 0.02, y0, y1, 0, TAU, false, red);
     // Kapı kasası
     for (const s of [-1, 1]) {

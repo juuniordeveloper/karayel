@@ -146,6 +146,7 @@ export class Sound {
   }
 
   play(name, pos, k = 1) {
+    this.onPlay?.(name, pos);
     if (!this.ctx) return;
     const r = Math.random();
     const S = {
@@ -180,6 +181,14 @@ export class Sound {
       pain: () => { this.voice({ f: 150 + r * 30, f2: 105, dur: 0.36, gain: 0.35, rough: 12, breath: 0.6, wet: 0.15 }); },
       breath: () => { this.burst({ f: 900, f2: 1500, q: 1.2, dur: 0.55, gain: 0.05 * k, attack: 0.25, wet: 0.05 }); setTimeout(() => this.burst({ f: 1100, f2: 600, q: 1.1, dur: 0.6, gain: 0.05 * k, attack: 0.12, wet: 0.05 }), 620); },
       creak: () => { for (let i = 0; i < 16; i++) setTimeout(() => this.burst({ pos, f: 420 + i * 16 + r * 200, q: 16, dur: 0.05, gain: 0.7, ref: 3 }), i * (26 + r * 22)); },
+      crows: () => { for (let i = 0; i < 9; i++) setTimeout(() => this.voice({ pos, f: 390 + Math.random() * 130, f2: 300, dur: 0.24 + Math.random() * 0.12, gain: 0.5, rough: 88, breath: 0.9, formants: [[1150, 5], [1900, 6], [3300, 6]], ref: 9, wet: 0.5 }), i * 120 + Math.random() * 190); for (let i = 0; i < 22; i++) setTimeout(() => this.burst({ pos, f: 620, f2: 260, q: 0.7, dur: 0.07, gain: 0.55, ref: 7 }), i * 62 + Math.random() * 40); },
+      strike: () => { this.burst({ type: 'highpass', f: 1400, f2: 5200, dur: 0.35, gain: 1.5, attack: 0.001, wet: 0.5 }); this.play('thunder', null, 0); for (let i = 0; i < 14; i++) setTimeout(() => this.burst({ f: 5200 + Math.random() * 2600, q: 5, dur: 0.05, gain: 0.3, wet: 0.5 }), 180 + i * 45 + Math.random() * 60); },
+      drip: () => { this.tone({ pos, f: 1100 + r * 900, f2: 2200 + r * 700, dur: 0.07, gain: 0.3, attack: 0.002, ref: 5, wet: 1.6 }); this.tone({ pos, f: 520 + r * 200, f2: 900, dur: 0.12, gain: 0.12, delay: 0.09, ref: 5, wet: 1.6 }); },
+      valve: () => { this.voice({ pos, f: 190 + r * 70, f2: 150, dur: 0.55, gain: 0.5, rough: 43, breath: 1.2, formants: [[1250 + r * 500, 14], [2100, 16], [3400, 12]], ref: 6, wet: 0.9 }); this.burst({ pos, f: 480, q: 5, dur: 0.12, gain: 0.8, ref: 6, wet: 0.8 }); },
+      drain: () => { this.burst({ buf: this.brownBuf, type: 'lowpass', f: 160, f2: 520, dur: 5, gain: 1.1, attack: 1.2, wet: 0.9 }); for (let i = 0; i < 12; i++) setTimeout(() => this.tone({ f: 90 + Math.random() * 160, f2: 60, dur: 0.18, gain: 0.2, wet: 1 }), 700 + i * 260); },
+      salt: () => { for (let i = 0; i < 6; i++) setTimeout(() => this.burst({ f: 5200 + Math.random() * 2000, q: 0.5, dur: 0.16, gain: 0.12, attack: 0.03, wet: 0.1 }), i * 95); },
+      craft: () => { for (let i = 0; i < 3; i++) setTimeout(() => { this.burst({ f: 2600, q: 6, dur: 0.05, gain: 0.5, wet: 0.3 }); this.tone({ type: 'triangle', f: 620 + i * 90, f2: 580, dur: 0.22, gain: 0.12, wet: 0.4 }); }, i * 170); },
+      award: () => { [293.7, 440, 587.3].forEach((f, i) => this.tone({ type: 'triangle', f, dur: 2.6, gain: 0.08, delay: i * 0.11, wet: 1 })); },
       gull: () => { for (let i = 0; i < 3; i++) this.tone({ pos, type: 'sawtooth', f: 900, f2: 640, dur: 0.3, gain: 0.05, delay: i * 0.4, ref: 30 }); },
       dawn: () => { [146.8, 220, 293.7, 370, 440].forEach((f, i) => this.tone({ type: 'triangle', f, dur: 8, gain: 0.09, attack: 2, delay: i * 0.5, wet: 1 })); },
       note: () => { const n = [146.8, 174.6, 220, 233.1, 261.6, 293.7][Math.floor(r * 6)]; this.tone({ type: 'triangle', f: n, dur: 5, gain: 0.07 * k, attack: 0.01, wet: 1.4 }); this.tone({ f: n * 2.01, dur: 2.4, gain: 0.025 * k, wet: 1.4 }); },

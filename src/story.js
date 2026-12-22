@@ -54,9 +54,21 @@ El feneri ona işlemiyor. Yalnız BÜYÜK IŞIK durduruyor, o da bir süre.
 Tayfasının künyelerini arıyor. Üçü adada kaldı: iskelede, mezarlıkta, dikilitaşlarda. Anıta bırakırsan belki tayfasını sayar da gider.` },
   lensNote: { title: 'Aceleyle yazılmış', from: 'İdris', body: `Merceği ben kırdım.
 
-Üç parçaya ayırıp sakladım: kuyuya, şapele, kayıkhaneye. Işık yanmazsa gelmezler sandım. Yanılmışım: ışık yokken de geliyorlar, yalnızca nereye gideceklerini bilmiyorlar. Adanın her yerinde dönüp duruyorlar.
+Üç parçaya ayırıp sakladım: şapele, kayıkhaneye, bir de en derine; kuyunun altındaki sarnıca. Işık yanmazsa gelmezler sandım. Yanılmışım: ışık yokken de geliyorlar, yalnızca nereye gideceklerini bilmiyorlar. Adanın her yerinde dönüp duruyorlar.
 
 Otuz dört senedir düşünüyorum. Işıktan kaçıyor değiller. Ben öyle sandım.` },
+  salt: { title: 'Tuz çuvalının etiketi', from: 'İdris', body: `Deniz kendi tuzunu tanır.
+
+Kapının eşiğine dökerdik, büyükannem de dökerdi. Çemberin ortasında dur, içeri giremezler. Yalnız Kaptan'a sökmez; o tuzu da taşıdı, ölüyü de.
+
+Yağmurda, yaşta çabuk erir.` },
+  cistern: { title: 'Sandıktaki muşamba defter', from: 'İdris', body: `Cenevizliler yapmış diyorlar. Sütunların altındaki baş ters duruyor; bakmasın diye.
+
+Aşağıda biri var. Meltem'den değil, daha eski. Gözleri yok, ışık umurunda değil. DUYUYOR. Eğilerek yürü, koşma, suyu şapırdatma.
+
+Ses çıkarman gerekirse sesi başka yere at. İşaret fişeği cızırdar, ona gider.
+
+Merceği başın dibine bıraktım. Su üstündeyken bulamazsın. Üç vana suyu boşaltır, ama üçü de bağırarak döner.` },
   confession: { title: 'İdris\'in son mektubu', from: 'Lamba odası', body: `Seni ben çağırdım. İlanı ben verdim, adını ben buldum.
 
 O gece lambayı ben söndürdüm. Uyumadım; sarhoş da değildim. Gaz bitmişti, aşağı inip getirmeye üşendim. "Bir saatten ne olur" dedim. Kırk bir kişi oldu.
@@ -77,6 +89,12 @@ Işığı görürsen bana da söyle.` },
   carving: { title: 'Dikilitaştaki kazıma', from: 'Eski yazı', body: `Deniz aldığını geri verir.
 Verdiğini geri alır.
 Arada duran, bekçidir.` },
+  echoWall: { title: 'Sarnıç duvarındaki çentikler', from: 'Tırnakla', body: `BİZ DE FENERCİYDİK
+
+ateş yakardık kulenin yerinde
+bir gece uyuduk
+
+şimdi yalnız dinliyoruz` },
   crew: { title: 'Sandıktaki liste', from: 'Meltem yolcu listesi', body: `Kırk iki isim. Kırk biri kırmızı kalemle çizilmiş.
 
 Çizilmemiş olanın yanında bir yaş yazıyor: 6.
@@ -112,7 +130,7 @@ export const NIGHTS = [
     notes: [['dockNote', 'dockCrate']],
   },
   {
-    roman: 'II', name: 'Yağmur', sub: 'Rüzgâr: yıldız, orta', sky: SKY.rain, fogDensity: 0.0065, wind: 1.0, swell: 1.0, rain: 0.65, wet: 1,
+    roman: 'II', events: [{ at: 0.72, type: 'surge', count: 3 }], name: 'Yağmur', sub: 'Rüzgâr: yıldız, orta', sky: SKY.rain, fogDensity: 0.0065, wind: 1.0, swell: 1.0, rain: 0.65, wet: 1,
     length: 220, burn: 0.42, startFuel: 45, start: 'bed', batteries: 3, oil: 5, flares: 2, bandages: 1,
     spawn: { max: 4, every: 20, mix: { drowned: 3, crawler: 2 }, afterStep: 0 },
     intro: ['İkinci gece.', 'Gündüz kumsalda ayak izleri saydım. Hepsi denizden geliyordu.', 'Hiçbiri dönmüyordu.'],
@@ -122,10 +140,10 @@ export const NIGHTS = [
       { type: 'use', spot: 'generator', label: 'Sigortayı tak', hold: 2.5, text: 'Sigortayı kulübedeki panoya tak', sound: 'generator', effect: 'motor' },
       { type: 'survive', text: 'Şafağa kadar dayan' , say: 'Dönüyor. Dön, dön, dön.' },
     ],
-    notes: [['tide', 'table2'], ['lullaby', 'boatIn']],
+    notes: [['tide', 'table2'], ['lullaby', 'boatIn'], ['salt', 'shelf']],
   },
   {
-    roman: 'III', name: 'Gelin', sub: 'Rüzgâr: yok. Sis.', sky: SKY.fog, fogDensity: 0.021, wind: 0.25, swell: 0.45,
+    roman: 'III', events: [{ at: 0.8, type: 'surge', count: 4 }], name: 'Gelin', sub: 'Rüzgâr: yok. Sis.', sky: SKY.fog, fogDensity: 0.021, wind: 0.25, swell: 0.45,
     length: 230, burn: 0.44, startFuel: 45, start: 'bed', batteries: 4, oil: 5, flares: 2, bandages: 2,
     spawn: { max: 4, every: 19, mix: { drowned: 3, crawler: 1 }, afterStep: 0 }, bride: true,
     intro: ['Üçüncü gece.', 'Sis öyle kalın ki ışık beyaz bir duvara çarpıp dönüyor.', 'Şapelden bir kadın sesi geliyor. Şarkı söylüyor.'],
@@ -138,7 +156,7 @@ export const NIGHTS = [
     notes: [['carving', 'stones']],
   },
   {
-    roman: 'IV', name: 'Telsiz', sub: 'Rüzgâr: karayel, fırtına', sky: SKY.storm, fogDensity: 0.0085, wind: 2.0, swell: 1.7, rain: 1, wet: 1, storm: 1,
+    roman: 'IV', events: [{ at: 0.42, type: 'strike' }, { at: 0.8, type: 'surge', count: 5 }], name: 'Telsiz', sub: 'Rüzgâr: karayel, fırtına', sky: SKY.storm, fogDensity: 0.0085, wind: 2.0, swell: 1.7, rain: 1, wet: 1, storm: 1,
     length: 240, burn: 0.5, startFuel: 45, start: 'bed', batteries: 4, oil: 5, flares: 2, bandages: 2,
     spawn: { max: 6, every: 15, mix: { drowned: 3, crawler: 2, bloated: 1 }, afterStep: 0 },
     intro: ['Dördüncü gece.', 'Rüzgâr karayele döndü.', 'Fişi çekili telsiz konuşmaya başladı.'],
@@ -151,7 +169,7 @@ export const NIGHTS = [
     notes: [['crew', 'dockCrate']],
   },
   {
-    roman: 'V', name: 'Kaptan', sub: 'Rüzgâr: karayel, kar', sky: SKY.snow, fogDensity: 0.0095, wind: 1.1, swell: 1.2, snow: 1, snowCover: 1,
+    roman: 'V', events: [{ at: 0.8, type: 'surge', count: 5 }], name: 'Kaptan', sub: 'Rüzgâr: karayel, kar', sky: SKY.snow, fogDensity: 0.0095, wind: 1.1, swell: 1.2, snow: 1, snowCover: 1,
     length: 260, burn: 0.52, startFuel: 45, start: 'bed', batteries: 4, oil: 5, flares: 3, bandages: 2,
     spawn: { max: 6, every: 15, mix: { drowned: 3, crawler: 2, bloated: 1 }, afterStep: 0 }, captain: true,
     intro: ['Beşinci gece.', 'Kar yağıyor. Karada tek sıra iz var; adımları iki metre.', 'Denizin ortasında kırmızı bir fener yürüyor.'],
@@ -165,21 +183,26 @@ export const NIGHTS = [
     notes: [],
   },
   {
-    roman: 'VI', name: 'Zifir', sub: 'Rüzgâr: ölçülemedi', sky: SKY.black, fogDensity: 0.012, wind: 0.8, swell: 1.0,
+    roman: 'VI', events: [{ at: 0.88, type: 'surge', count: 6 }], name: 'Zifir', sub: 'Rüzgâr: ölçülemedi', sky: SKY.black, fogDensity: 0.012, wind: 0.8, swell: 1.0,
     length: 250, burn: 0.55, startFuel: 60, start: 'bed', batteries: 6, oil: 5, flares: 4, bandages: 2, lensBroken: true,
     spawn: { max: 7, every: 13, mix: { drowned: 3, crawler: 3, bloated: 1 }, afterStep: 0 },
     intro: ['Altıncı gece.', 'Ay doğmadı.', 'Işık yanmıyor. Biri merceği kırmış.'],
     steps: [
       { type: 'use', spot: 'table', model: 'note', note: 'lensNote', label: 'Notu oku', text: 'Masadaki notu oku' },
-      { type: 'collect', text: 'Üç mercek parçasını bul: kuyu, şapel, kayıkhane', say: 'Üç yer. Işıksız.',
-        items: [{ spot: 'well', model: 'lens', label: 'Mercek parçasını al' }, { spot: 'chapelFloor', model: 'lens', label: 'Mercek parçasını al' }, { spot: 'boatBack', model: 'lens', label: 'Mercek parçasını al' }] },
-      { type: 'use', spot: 'lamp', label: 'Merceği onar', hold: 4, text: 'Kulenin tepesinde merceği onar', effect: 'lensFixed', sound: 'lamp' },
+      { type: 'collect', text: 'İki mercek parçasını bul: şapel, kayıkhane', say: 'Üç yer. Işıksız.',
+        items: [{ spot: 'chapelFloor', model: 'lens', label: 'Mercek parçasını al' }, { spot: 'boatBack', model: 'lens', label: 'Mercek parçasını al' }] },
+      { type: 'use', spot: 'well', label: 'Kuyudan aşağı in', hold: 1.6, sound: 'creak', text: 'Son parça sarnıçta: kuyudan aşağı in', say: 'Kuyunun dibinden soğuk bir nefes geliyor.' },
+      { type: 'collect', zone: 'cistern', checkpoint: true, hold: 3.4, loud: true, text: 'Üç vanayı çevirip suyu boşalt', say: 'Su dizime kadar. Bir şey dinliyor.',
+        items: [{ spot: 'cValve0', label: 'Vanayı çevir' }, { spot: 'cValve1', label: 'Vanayı çevir' }, { spot: 'cValve2', label: 'Vanayı çevir' }] },
+      { type: 'use', zone: 'cistern', spot: 'cShard', model: 'lens', label: 'Mercek parçasını al', text: 'Ters duran başın dibindeki parçayı al', say: 'Su çekildi. Ortada bir yüz var, baş aşağı.' },
+      { type: 'use', zone: 'cistern', spot: 'cExit', label: 'Merdiveni tırman', hold: 1.4, sound: 'creak', text: 'Köşedeki merdivenden çık', say: 'Merdiven karşı köşede. Yavaş.' },
+      { type: 'use', checkpoint: true, spot: 'lamp', label: 'Merceği onar', hold: 4, text: 'Kulenin tepesinde merceği onar', effect: 'lensFixed', sound: 'lamp' },
       { type: 'survive', text: 'Şafağa kadar dayan', say: 'Yandı. Şimdi hepsi nereye gideceğini biliyor.' },
     ],
-    notes: [],
+    notes: [['cistern', 'cNote'], ['echoWall', 'cLoot1']],
   },
   {
-    roman: 'VII', name: 'Karayel', sub: '14 Şubat', sky: SKY.red, fogDensity: 0.0085, wind: 2.2, swell: 1.9, rain: 0.35, wet: 1, storm: 1.4,
+    roman: 'VII', events: [{ at: 0.35, type: 'surge', count: 5 }, { at: 0.6, type: 'strike' }, { at: 0.82, type: 'surge', count: 8 }], name: 'Karayel', sub: '14 Şubat', sky: SKY.red, fogDensity: 0.0085, wind: 2.2, swell: 1.9, rain: 0.35, wet: 1, storm: 1.4,
     length: 280, burn: 0.6, startFuel: 40, start: 'bed', batteries: 6, oil: 6, flares: 4, bandages: 3,
     spawn: { max: 9, every: 10, mix: { drowned: 4, crawler: 3, bloated: 2 }, afterStep: 0 }, captain: true, bride: true,
     intro: ['Yedinci gece.', 'Bugün 14 Şubat.', 'Hepsi kıyıda durmuş, kuleye bakıyor.'],
@@ -198,8 +221,14 @@ export const ENDINGS = {
 
 export const DEATHS = {
   drowned: 'Seni denize götürdüler.', bloated: 'Ciğerlerin suyla doldu.', crawler: 'Karanlıkta koşan sendin. Onlar daha hızlıydı.',
-  bride: 'Gözünü kırptın.', captain: 'Kaptan tayfasına bir kişi daha yazdı.', mind: 'Denizin sesini kendi sesin sandın.', sea: 'Su adını biliyordu.',
+  bride: 'Gözünü kırptın.', echo: 'Seni duydu.', captain: 'Kaptan tayfasına bir kişi daha yazdı.', mind: 'Denizin sesini kendi sesin sandın.', sea: 'Su adını biliyordu.',
 };
 
 export const WHISPERS = ['ışığa yüz', 'burası soğuk', 'altı yaşındaydın', 'arkana bakma', 'neden söndürdün', 'annen burada', 'dön', 'bizi say'];
-export const ENDLESS_LABEL = 'Sonsuz Gece';
+/** Ses altyazıları: işitmeyen ya da sesi kapalı oynayanlar için. */
+export const CAPTIONS = {
+  moan: 'inleme', gurgle: 'boğuk hırıltı', click2: 'tıkırtı', scream: 'çığlık', sing: 'kadın şarkı söylüyor', horn: 'uzakta sis düdüğü', thunder: 'gök gürlüyor', bell: 'çan', whisper: 'fısıltı',
+  creak: 'gıcırtı', dissolve: 'çözülme', crows: 'kargalar havalanıyor', lampOut: 'lamba söndü', strike: 'yıldırım düştü', valve: 'vana çığlık atıyor', drain: 'su çekiliyor', sigh: 'iç çekiş', heart: null,
+};
+export const MOODS = ['clear', 'rain', 'fog', 'storm', 'snow', 'black', 'red'];
+export const SKIES = SKY;

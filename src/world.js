@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { buildStructures } from './buildings.js';
 import { plantIsland } from './flora.js';
+import { CISTERN, buildCistern } from './cistern.js';
+import { Fauna } from './fauna.js';
 import { Lighthouse } from './lighthouse.js';
 import { Nav } from './nav.js';
 import { createOcean } from './ocean.js';
@@ -83,7 +85,16 @@ export class World {
     this.lighthouse.spot.shadow.mapSize.setScalar(Math.max(quality.beamShadow, 16));
     this.lighthouse.spot.shadow.camera.far = 170;
     await step('Yollar çiziliyor');
-    this.nav = new Nav(this.terrain, this.physics, this.lighthouse);
+    this.islandNav = new Nav(this.terrain, this.physics, (x, z) => this.lighthouse.blocksCell(x, z));
+    this.nav = this.islandNav;
+    await step('Sarnıç doluyor');
+    this.cistern = buildCistern(scene, this.physics);
+    Object.assign(this.spots, this.cistern.spots);
+    const area = { size: 92, x: CISTERN.x, z: CISTERN.z };
+    this.cisternNav = new Nav(this.terrain, this.physics, undefined, area);
+    this.hearNav = new Nav(this.terrain, this.physics, undefined, area);
+    this.fauna = new Fauna(scene, this.spots, this.physics, this.lighthouse.lampPos);
+    this.surface = [this.terrain.mesh, this.grass, this.ocean, this.sky];
     this.moonDir = new THREE.Vector3(-0.42, 0.52, -0.74).normalize();
   }
 
@@ -109,7 +120,32 @@ export class World {
     this.dawn = 0;
   }
 
+  /** Yüzey ile yeraltı arasında geçiş: görünmeyen tarafın çizim maliyeti sıfırdır. */
+  setZone(zone, post) {
+    const below = zone === 'cistern';
+    this.below = below;
+    for (const o of this.surface) o.visible = !below;
+    this.cistern.group.visible = below;
+    this.fauna.setVisible(!below);
+    this.nav = below ? this.cisternNav : this.islandNav;
+    this.lights.sources = this.lights.sources.filter((l) => !this.cistern.lights.includes(l)).concat(below ? this.cistern.lights : []);
+    if (below) {
+      this.baseMoon = 0;
+      this.baseHemi = 0.5;
+      this.hemi.color.setRGB(0.2, 0.3, 0.3);
+      this.hemi.groundColor.setRGB(0.04, 0.08, 0.075);
+      post.shared.uFogHeight.value = 1.2;
+      post.shared.uFogColor.value.setRGB(0.012, 0.026, 0.026);
+      post.shared.uMistColor.value.setRGB(0.02, 0.042, 0.04);
+      post.shared.uFogDensity.value = 0.02;
+    } else {
+      post.shared.uFogHeight.value = 3;
+      this.applyNight(this.night, post);
+    }
+  }
+
   setDawn(v, post) {
+    if (this.below) return;
     this.dawn = v;
     this.sky.material.uniforms.uDawn.value = v;
     const low = this.night.sky.low, fog = this.night.sky.fog;
@@ -128,6 +164,8 @@ export class World {
     const torch = player ? { position: player.spot.position, direction: player.torchDir ?? new THREE.Vector3(0, 0, -1), power: player.torch.power ?? 0 } : { position: camera.position, direction: new THREE.Vector3(0, -1, 0), power: 0 };
     const indoors = player ? this.indoors(player.pos) : false;
     this.weather.update(dt, torch, indoors);
+    if (this.below) this.cistern.update(dt);
+    else this.fauna.update(t, camera.position, L.power, (pos) => { this.audio?.play('crows', pos); this.onStartle?.(pos); });
     L.updateGlare(camera);
     this.lampGlow.intensity = L.power * 16;
     this.lights.update(dt, t, camera.position);
@@ -151,6 +189,7 @@ export class World {
   }
 
   indoors(pos) {
+    if (this.below) return true;
     if (this.lighthouse.inside(pos)) return true;
     return this.safe.some((s) => s.kind === 'house' && Math.hypot(pos.x - s.pos.x, pos.z - s.pos.z) < s.r);
   }

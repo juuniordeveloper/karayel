@@ -1,10 +1,14 @@
 // HTML arayüzü: menü, HUD, notlar, harita.
 import { GRID, PATHS, POI, WORLD } from './layout.js';
+import { ACHIEVEMENTS, UPGRADES, upgradeCost } from './progress.js';
 import { clamp, wait } from './util.js';
 
 const $ = (id) => document.getElementById(id);
 const bar = (el, v) => { el.style.transform = `scaleX(${clamp(v).toFixed(3)})`; };
-const ITEM_NAMES = { battery: ['R', 'Pil'], flare: ['G', 'İşaret fişeği'], bandage: ['H', 'Sargı'], oil: ['', 'Gazyağı'] };
+const CAPTION_LINES = 3;
+const CAPTION_MS = 2600;
+const ITEM_NAMES = { battery: ['R', 'Pil'], flare: ['G', 'İşaret fişeği'], bandage: ['H', 'Sargı'], salt: ['T', 'Tuz'], oil: ['', 'Gazyağı'], scrap: ['', 'Hurda'] };
+const el = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
 
 export class UI {
   constructor() {
@@ -37,6 +41,8 @@ export class UI {
       nav.append(row);
     }
     if (save.finished) button('Sonsuz gece', 'endless', save.best ? `En uzun: ${formatTime(save.best)}` : '');
+    if (save.unlocked > 0) button('Atölye', 'workshop', `${save.scrap} hurda`);
+    button('Başarımlar', 'awards', `${save.achievements.length} / ${Object.keys(ACHIEVEMENTS).length}`);
     button('Ayarlar', 'settings');
     button('Kontroller', 'controls');
   }
@@ -57,6 +63,15 @@ export class UI {
   }
 
   say(text, seconds = 5) { $('subtitle').textContent = text; $('subtitle').classList.add('on'); this.subTimer = seconds; }
+  caption(text) {
+    const box = $('captions');
+    if (box.lastElementChild?.textContent === text) return;
+    box.append(el('li', { textContent: text }));
+    while (box.children.length > CAPTION_LINES) box.firstElementChild.remove();
+    const line = box.lastElementChild;
+    setTimeout(() => line.remove(), CAPTION_MS);
+  }
+
   toast(text, seconds = 2.4) { $('toast').textContent = text; $('toast').classList.add('on'); this.toastTimer = seconds; }
 
   prompt(label, progress = 0) {
@@ -77,7 +92,37 @@ export class UI {
     this.show('journal');
   }
 
-  dead(text, stat) { $('deadText').textContent = text; $('deadStat').textContent = stat; this.show('dead'); }
+  /** Gündüz: gecenin özeti ve atölye. Menüden açılınca yalnızca atölye görünür. */
+  day({ night, next, stats, save }) {
+    $('dayTitle').textContent = night ? `${night.roman}. gece bitti` : 'Atölye';
+    $('dayStats').replaceChildren(...(stats ? [['Yakılan', stats.kills], ['Alınan darbe', stats.hits], ['Işıksız geçen süre', formatTime(stats.dark)], ['Bulunan hurda', stats.scrap]] : []).flatMap(([k, v]) => [el('dt', { textContent: k }), el('dd', { textContent: v })]));
+    $('dayNext').textContent = next ? `${next.roman}. geceyi bekle` : 'Geri dön';
+    $('dayNext').dataset.act = next ? 'nextNight' : 'closeDay';
+    this.workshop(save);
+    this.show('day');
+  }
+
+  workshop(save) {
+    $('dayScrap').textContent = `${save.scrap} hurda`;
+    $('upgrades').replaceChildren(...Object.entries(UPGRADES).map(([id, u]) => {
+      const level = save.upgrades[id] ?? 0, full = level >= u.max, cost = full ? 0 : upgradeCost(id, level);
+      const b = el('button', { disabled: full || save.scrap < cost }, el('span', { textContent: u.name }), el('small', { textContent: u.text }), el('i', { textContent: '●'.repeat(level) + '○'.repeat(u.max - level) }), el('b', { textContent: full ? 'tamam' : `${cost} hurda` }));
+      b.dataset.act = 'buy'; b.dataset.upgrade = id;
+      return el('li', {}, b);
+    }));
+  }
+
+  awards(got) {
+    $('awardList').replaceChildren(...Object.entries(ACHIEVEMENTS).map(([id, [name, text]]) => el('li', { className: got.includes(id) ? 'got' : '' }, el('span', { textContent: name }), el('small', { textContent: text }))));
+    this.show('awards');
+  }
+
+  award(name) {
+    $('award').querySelector('b').textContent = name;
+    $('award').classList.remove('on'); void $('award').offsetWidth; $('award').classList.add('on');
+  }
+
+  dead(text, stat, saved) { $('deadResume').hidden = !saved; $('deadText').textContent = text; $('deadStat').textContent = stat; this.show('dead'); }
 
   hud(dt, p, g) {
     const vital = (id, v, idleAt = 0.995) => { const el = $(id); bar(el.querySelector('i'), v); el.classList.toggle('idle', v > idleAt); el.classList.toggle('low', v < 0.25 && id !== 'vStamina'); };

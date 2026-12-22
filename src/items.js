@@ -33,6 +33,17 @@ const MODELS = {
     g.add(mesh(boxGeo(0.23, 0.08, 0.15, 0, 0.04, 0), std(0xc9c1ab)), mesh(boxGeo(0.08, 0.004, 0.024, 0, 0.082, 0), std(0xa3281c)), mesh(boxGeo(0.024, 0.004, 0.08, 0, 0.082, 0), std(0xa3281c)));
     return g;
   },
+  salt() {
+    const g = new THREE.Group();
+    g.add(mesh(new THREE.SphereGeometry(0.095, 14, 10).scale(1, 0.85, 0.9).translate(0, 0.075, 0), std(0xb5a88a, { roughness: 1 })), mesh(new THREE.ConeGeometry(0.05, 0.07, 10, 1, true).rotateX(Math.PI).translate(0, 0.18, 0), std(0xa3967a, { roughness: 1, side: THREE.DoubleSide })), mesh(new THREE.TorusGeometry(0.026, 0.007, 6, 12).rotateX(Math.PI / 2).translate(0, 0.15, 0), std(0x4a3524)));
+    return g;
+  },
+  scrap() {
+    const g = new THREE.Group();
+    const m = material('metal', { color: 0xb8a888 });
+    g.add(mesh(new THREE.TorusGeometry(0.06, 0.022, 6, 9).rotateX(Math.PI / 2).translate(0, 0.022, 0), m), mesh(boxGeo(0.17, 0.02, 0.045, 0.05, 0.05, 0.02).rotateY(0.6), m), mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.13, 6).rotateZ(1.4).translate(-0.05, 0.05, 0.03), m));
+    return g;
+  },
   note() {
     const g = new THREE.PlaneGeometry(0.21, 0.29, 6, 6).rotateX(-Math.PI / 2);
     const p = g.attributes.position;
@@ -85,6 +96,51 @@ export function makeItem(kind) {
   root.add(s);
   root.userData.glint = s;
   return root;
+}
+
+const SALT = { life: 26, radius: 2.5, grains: 420 };
+const SALT_IMMUNE = ['captain', 'echo'];
+
+/** Yere dökülen tuz çemberi: ölüler içeri adım atamaz, zamanla erir. */
+export class Salts {
+  constructor(scene, physics) { Object.assign(this, { scene, physics, list: [] }); }
+
+  pour(pos) {
+    const at = new Float32Array(SALT.grains * 3);
+    for (let i = 0; i < SALT.grains; i++) {
+      const a = Math.random() * Math.PI * 2, r = SALT.radius - 0.25 + (Math.random() + Math.random() - 1) * 0.14;
+      const x = pos.x + Math.cos(a) * r, z = pos.z + Math.sin(a) * r;
+      at.set([x, this.physics.ground(x, z, pos.y + 0.3) + 0.025, z], i * 3);
+    }
+    const g = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(at, 3));
+    const m = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xcfe4ea, size: 0.05, transparent: true, map: tex.glow, depthWrite: false }));
+    this.scene.add(m);
+    this.list = [...this.list, { m, x: pos.x, z: pos.z, life: SALT.life }];
+  }
+
+  repel(e) {
+    if (SALT_IMMUNE.includes(e.type)) return;
+    for (const s of this.list) {
+      const dx = e.pos.x - s.x, dz = e.pos.z - s.z, d = Math.hypot(dx, dz) || 0.01;
+      if (d >= SALT.radius) continue;
+      e.pos.x = s.x + (dx / d) * SALT.radius;
+      e.pos.z = s.z + (dz / d) * SALT.radius;
+      s.life -= 0.012;
+    }
+  }
+
+  update(dt) {
+    for (const s of this.list) { s.life -= dt; s.m.material.opacity = Math.min(0.9, s.life / 6); }
+    this.drop((s) => s.life <= 0);
+  }
+
+  clear() { this.drop(() => true); }
+
+  drop(test) {
+    if (!this.list.some(test)) return;
+    this.list.filter(test).forEach((s) => { s.m.removeFromParent(); s.m.geometry.dispose(); s.m.material.dispose(); });
+    this.list = this.list.filter((s) => !test(s));
+  }
 }
 
 const FLARE_LIFE = 22;
