@@ -163,7 +163,12 @@ export const NIGHTS = [
     steps: [
       { type: 'use', spot: 'radio', note: 'radio', label: 'Telsizi dinle', hold: 1.5, text: 'Evdeki telsizi dinle', sound: 'radio', say: 'Fişi çekili. Yine de cızırdıyor.' },
       { type: 'use', spot: 'wreckLog', model: 'book', note: 'shipLog', label: 'Seyir defterini al', text: 'Doğu kumsalındaki enkazda seyir defterini bul', say: 'Meltem. Enkaz doğu kumsalında yatıyor.' },
-      { type: 'use', spot: 'memorial', model: null, label: 'Adları oku', hold: 2.5, text: 'Mezarlıktaki anıtta ölenlerin adlarını oku', sound: 'whisper', say: 'Kırk iki kişi binmiş. Taşta kırk bir can yazıyor.' },
+      { type: 'use', zone: 'meltem', checkpoint: true, sink: 0, spot: 'mRadio', label: 'Telsize konuş', hold: 1.6, sound: 'radio', text: 'Telsizden feneri çağır', say: '14 Şubat 1951, 02.17. Ben Kaptan Rıza. Fener hâlâ karanlık.' },
+      { type: 'use', zone: 'meltem', sink: 0.25, spot: 'mChild', label: 'Elini uzat', hold: 0.8, effect: 'childFollow', sound: 'sigh', text: 'Baş tarafta ağlayan çocuğu bul', say: 'Çarptık. Su alıyoruz. Baş tarafta biri ağlıyor.' },
+      { type: 'use', zone: 'meltem', sink: 0.5, spot: 'mBoat', label: 'Çocuğu filikaya bindir', hold: 1.2, effect: 'childAboard', sound: 'creak', text: 'Çocuğu iskele tarafındaki filikaya götür', say: '“Annem nerede?” dedi. Filikanın yanında, dedim.' },
+      { type: 'use', zone: 'meltem', sink: 0.75, spot: 'mWinch', label: 'Filikayı indir', hold: 4, effect: 'lowerBoat', sound: 'valve', text: 'Vinci çevir, filikayı indir', say: 'Annesi binmedi. “Yer yok,” dedi. Yer vardı.' },
+      { type: 'use', zone: 'meltem', sink: 1, spot: 'mRail', label: 'Işığı ara', hold: 2.5, effect: 'darkTower', text: 'Sancak küpeştesinden feneri ara', say: 'Kırk kişiye ışığa yüzün dedim. Hangi ışığa?' },
+      { type: 'use', spot: 'memorial', model: null, label: 'Adları oku', hold: 2.5, checkpoint: true, text: 'Mezarlıktaki anıtta ölenlerin adlarını oku', sound: 'whisper', say: 'Defter elimde ıslanmış. Kırk iki kişi binmiş. Anıtta kırk bir ad var.' },
       { type: 'survive', text: 'Şafağa kadar dayan', say: 'Biri kurtulmuş. Çocuk olan.' },
     ],
     notes: [['crew', 'dockCrate']],
@@ -228,7 +233,7 @@ export const WHISPERS = ['ışığa yüz', 'burası soğuk', 'altı yaşındayd�
 /** Ses altyazıları: işitmeyen ya da sesi kapalı oynayanlar için. */
 export const CAPTIONS = {
   moan: 'inleme', gurgle: 'boğuk hırıltı', click2: 'tıkırtı', scream: 'çığlık', sing: 'kadın şarkı söylüyor', horn: 'uzakta sis düdüğü', thunder: 'gök gürlüyor', bell: 'çan', whisper: 'fısıltı',
-  creak: 'gıcırtı', dissolve: 'çözülme', crows: 'kargalar havalanıyor', lampOut: 'lamba söndü', strike: 'yıldırım düştü', valve: 'vana çığlık atıyor', drain: 'su çekiliyor', sigh: 'iç çekiş', heart: null,
+  creak: 'gıcırtı', groan: 'gemi inliyor', splash: 'dalga güverteye vuruyor', dissolve: 'çözülme', crows: 'kargalar havalanıyor', lampOut: 'lamba söndü', strike: 'yıldırım düştü', valve: 'vana çığlık atıyor', drain: 'su çekiliyor', sigh: 'iç çekiş', heart: null,
 };
 export const MOODS = ['clear', 'rain', 'fog', 'storm', 'snow', 'black', 'red'];
 export const SKIES = SKY;

@@ -6,6 +6,7 @@ import { Flares, Salts, makeItem } from './items.js';
 import { POI } from './layout.js';
 import { ACHIEVEMENTS, UPGRADES, buyUpgrade, upgradeFactor } from './progress.js';
 import { LEVEL } from './cistern.js';
+import { MOTHER, hooded } from './ship.js';
 import { CAPTIONS, DEATHS, ENDINGS, MOODS, SKIES, NIGHTS, NOTES, WHISPERS } from './story.js';
 import { formatTime } from './ui.js';
 import { clamp, damp, lerp, makeRng, wait } from './util.js';
@@ -27,6 +28,7 @@ const CRATE_SCRAP = 2;
 const CHECKPOINT_FUEL = 30;
 const MOOD_LENGTH = 110;
 const CROWD = 14;
+const MEET_DISTANCE = 2.6;
 const ENDLESS_SCRAP_EVERY = 60;
 const CAPTION_RANGE = 45;
 export const DIFFICULTY = {
@@ -104,6 +106,7 @@ export class Game {
     this.horde.clear();
     this.flares.clear();
     this.salts.clear();
+    this.mother?.removeFromParent();
     this.interact.forEach((i) => i.mesh?.removeFromParent());
     this.interact = [];
     this.horde.calm = false;
@@ -340,6 +343,7 @@ export class Game {
     this.stepItem = [];
     if (!s) return;
     if ((s.zone ?? null) !== this.zone) this.changeZone(s.zone ?? null);
+    if (this.zone === 'meltem') this.world.ship.progress = s.sink;
     if (s.checkpoint || s.type === 'survive') this.mark();
     const add = (spot, model, label, use, hold = 0) => {
       const pos = this.world.spots[spot];
@@ -371,6 +375,7 @@ export class Game {
   /** Ada ile sarnıç arasında geçiş. */
   changeZone(zone) {
     const { world, player } = this, { spots } = world;
+    const from = this.zone;
     this.zone = zone;
     this.horde.clear(); this.flares.clear(); this.salts.clear();
     world.setZone(zone, this.post);
@@ -378,6 +383,18 @@ export class Game {
     this.lastTarget = null;
     player.vel.set(0, 0, 0);
     this.ui.show('map', false);
+    if (zone === 'meltem') {
+      world.ship.reset();
+      player.place(spots.mStart, spots.mLook);
+      this.audio.play('horn'); this.audio.play('splash');
+      return;
+    }
+    if (from === 'meltem') {
+      player.place(spots.wreckFront, spots.wreckIn);
+      player.pos.y = world.physics.ground(player.pos.x, player.pos.z, player.pos.y + 1);
+      this.award('meltem');
+      return;
+    }
     if (zone) {
       player.place(spots.cStart, spots.cLook);
       this.touchedAbove = player.touched;
@@ -443,6 +460,11 @@ export class Game {
   }
 
   effect(name) {
+    const { ship, spots } = this.world;
+    if (name === 'childFollow') ship.follow();
+    if (name === 'childAboard') ship.board();
+    if (name === 'lowerBoat') { ship.lowering = true; this.audio.play('creak', spots.mWinch); }
+    if (name === 'darkTower') { this.world.weather.strike(1.8); this.audio.play('sting'); }
     const L = this.world.lighthouse;
     if (name === 'motor') { this.motorOk = true; this.motorSpin = 0; }
     if (name === 'brideRest') { this.brideDone = true; this.horde.retire('bride'); this.award('ring'); }
@@ -478,7 +500,7 @@ export class Game {
     if (this.extinguished) { if (this.bellHits === 0) this.ui.goal('Şapele yürü, çanı çal', 'Sana dokunmayacaklar'); return; }
     let sub = '';
     if (s.type === 'collect') sub = `${this.collected} / ${s.items.length}`;
-    if (this.stepIndex > 0 || this.index > 0) {
+    if (!this.zone && (this.stepIndex > 0 || this.index > 0)) {
       if (this.lensOk && !L.lit && s.type !== 'oil') sub = L.fuel > 1 ? 'Lamba söndü. Yukarı çık, yeniden yak' : 'Lamba söndü. Gazyağı bul, yak';
       else if (L.lit && L.fuel < 20) sub = 'Gaz bitiyor';
     }
@@ -607,7 +629,7 @@ export class Game {
     this.ui.prompt(null);
     const e = ENDINGS[kind];
     this.audio.play('dawn');
-    if (kind === 'rest') { this.horde.list.forEach((x) => { x.state = 'dead'; x.timer = -Math.random() * 3; }); this.world.weather.set({}); }
+    if (kind === 'rest') { this.horde.list.forEach((x) => { x.state = 'dead'; x.timer = -Math.random() * 3; }); this.world.weather.set({}); this.meetMother(); }
     await wait(7);
     if (token !== this.token) return;
     this.fadeTarget = 1; this.fadeSpeed = 0.4;
@@ -628,7 +650,21 @@ export class Game {
     this.toMenu();
   }
 
+  /** Huzur sonu: kalabalık çözülürken kapıda bir kişi kalır. */
+  meetMother() {
+    const p = this.player, f = p.forward();
+    const m = hooded(MOTHER.height, MOTHER.coat);
+    const x = p.pos.x + f.x * MEET_DISTANCE, z = p.pos.z + f.z * MEET_DISTANCE;
+    m.position.set(x, this.world.physics.ground(x, z, p.pos.y + 0.5), z);
+    this.world.physics.resolve(m.position, 0.4);
+    m.rotation.y = Math.atan2(p.pos.x - m.position.x, p.pos.z - m.position.z);
+    this.scene.add(m);
+    this.mother = m;
+    this.audio.play('sigh', m.position);
+  }
+
   clock() {
+    if (this.world.afloat) return `02:${17 + (this.stepIndex - 2) * 6}`;
     const f = this.endless ? (this.time / 240) % 1 : clamp(this.time / this.night.length);
     const m = Math.floor(f * 360);
     return `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
@@ -645,6 +681,7 @@ export class Game {
     const active = this.state === 'play' && !this.noteOpen;
     if (this.state === 'dawn') { this.dawnV = damp(this.dawnV ?? 0, 1, 0.45, dt); this.world.setDawn(this.dawnV, this.post); } else this.dawnV = 0;
     if (active || this.state === 'dawn') p.update(dt, active ? this.input.move() : { x: 0, z: 0 }, t);
+    if (this.world.afloat) this.rockShip(dt, t, camera, p);
     if (this.motorOk) L.speed = damp(L.speed, this.index === 6 ? 0.55 : 0.42, 0.5, dt);
     if (active) this.playFrame(dt, t);
     else L.update(dt, t, 0, this.lensOk);
@@ -660,22 +697,33 @@ export class Game {
     this.finishFrame(dt, t, camera, p, info);
   }
 
+  /** Gemi yerine kamera yalpalar: çarpışma düz kalır, ufuk döner. */
+  rockShip(dt, t, camera, p) {
+    const roll = this.world.ship.roll(t);
+    const across = Math.cos(p.yaw);
+    camera.rotation.z += roll * across;
+    camera.rotation.x += roll * Math.sin(p.yaw) * 0.7;
+    camera.updateMatrixWorld();
+    p.vel.x -= roll * 9 * dt;
+  }
+
   playFrame(dt, t) {
     const n = this.night, L = this.world.lighthouse, p = this.player;
     const waiting = this.step?.type !== 'survive' && this.step?.type !== 'choice';
     // Görev bitmeden şafak sökmez.
     const cap = this.endless ? Infinity : waiting ? n.length * 0.8 : n.length;
-    if (this.stepIndex > 0 || this.index > 0) this.time = Math.min(cap, this.time + dt * (waiting && this.time > n.length * 0.55 ? 0.35 : 1));
+    if (!this.world.afloat && (this.stepIndex > 0 || this.index > 0)) this.time = Math.min(cap, this.time + dt * (waiting && this.time > n.length * 0.55 ? 0.35 : 1));
     const wasLit = L.lit;
-    L.update(dt, t, n.burn * this.burner * this.diff.burn * (this.endless ? 1 + this.time / 500 : 1), this.lensOk);
+    if (this.world.afloat) L.power = 0;
+    else L.update(dt, t, n.burn * this.burner * this.diff.burn * (this.endless ? 1 + this.time / 500 : 1), this.lensOk);
     if (wasLit && !L.lit && !this.extinguished) { this.audio.play('lampOut'); this.ui.say('Işık gitti.', 4); }
-    if (!L.lit) this.darkTime += dt;
+    if (!L.lit && !this.zone) this.darkTime += dt;
     if (this.horde.kills >= 10) this.award('burn10');
     if (this.endless && this.time > 300) this.award('endless5');
     this.salts.update(dt);
     this.updateInteract(dt);
     this.updateGoal();
-    if (this.zone && Math.random() < dt * 0.55) this.audio.play('drip', this.around(4 + Math.random() * 9));
+    if (this.world.below && Math.random() < dt * 0.55) this.audio.play('drip', this.around(4 + Math.random() * 9));
     if (this.index === 0) this.hints();
     this.runEvents();
     if (this.endless) this.endlessTurn();
@@ -800,9 +848,9 @@ export class Game {
     const L = world.lighthouse;
     const nearLight = world.lights.sources.some((s) => s.intensity > 1 && s.pos.distanceTo(p.pos) < s.range * 0.6);
     const beam = L.beamAt(p.pos.x, p.pos.z);
-    const safe = L.lit && (L.inside(p.pos) || L.onTop(p.pos)) || (!this.zone && world.indoors(p.pos)) || nearLight;
+    const safe = L.lit && (L.inside(p.pos) || L.onTop(p.pos)) || (!world.below && world.indoors(p.pos)) || nearLight;
     let ds = 0;
-    if (this.horde.calm) ds = 6;
+    if (this.horde.calm || this.world.afloat) ds = 6;
     else {
       if (safe) ds += 3.2;
       if (beam > 0.3) ds += 9;
@@ -908,7 +956,7 @@ export class Game {
     this.audio.listener(cam, dir);
     const h = this.world.terrain.at(cam.x, cam.z);
     this.audio.update(dt, {
-      wind: this.zone ? 0.15 : n.wind, swell: this.zone ? 0.2 : n.swell, rain: this.zone ? 0 : n.rain ?? 0, indoors: p ? this.world.indoors(p.pos) : false, seaDistance: this.zone ? 70 : Math.max(0, 95 - Math.hypot(cam.x, cam.z)) + Math.max(0, h) * 1.5,
+      wind: this.world.below ? 0.15 : n.wind, swell: this.world.below ? 0.2 : n.swell, rain: this.world.below ? 0 : n.rain ?? 0, indoors: p ? this.world.indoors(p.pos) : false, seaDistance: this.zone ? (this.world.afloat ? 0 : 70) : Math.max(0, 95 - Math.hypot(cam.x, cam.z)) + Math.max(0, h) * 1.5,
       lamp: L.power * clamp(1 - cam.distanceTo(L.lampPos) / 22), fire: clamp(1 - cam.distanceTo(this.world.spots.bed) / 7), burning: info.burning, threat: info.threat ?? 0, sanity: p?.sanity ?? 100,
     });
     this.world.update(dt, t, camera, p, this.post);

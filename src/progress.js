@@ -27,6 +27,7 @@ export const ACHIEVEMENTS = {
   untouched: ['Kuru kaldın', 'Bir geceyi hiç yara almadan bitir'],
   neverDark: ['Işık sönmedi', 'Beşinci gecede ya da sonrasında lambayı hiç söndürmeden şafağı gör'],
   silent: ['Nefes bile alma', 'Sarnıçtan Yankı sana dokunmadan çık'],
+  meltem: ['14 Şubat 1951', 'Meltem\'in son gecesini gör'],
   ring: ['Yüzük yerini buldu', 'Nermin\'i dinlendir'],
   mother: ['Arkadaki sandal', 'İsimsiz taşı bul'],
   reader: ['Arşivci', 'Bütün yazıları bul'],

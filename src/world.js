@@ -14,6 +14,7 @@ import { createSky } from './sky.js';
 import { Terrain, createGrass } from './terrain.js';
 import { tex } from './textures.js';
 import { clamp, damp, noise2 } from './util.js';
+import { SHIP, buildShip } from './ship.js';
 import { Weather } from './weather.js';
 
 const POOL = 5;
@@ -93,6 +94,10 @@ export class World {
     const area = { size: 92, x: CISTERN.x, z: CISTERN.z };
     this.cisternNav = new Nav(this.terrain, this.physics, undefined, area);
     this.hearNav = new Nav(this.terrain, this.physics, undefined, area);
+    this.ship = buildShip(scene, this.physics);
+    this.ship.reset();
+    Object.assign(this.spots, this.ship.spots);
+    this.zoneLights = { cistern: this.cistern.lights, meltem: this.ship.lights };
     this.fauna = new Fauna(scene, this.spots, this.physics, this.lighthouse.lampPos);
     this.surface = [this.terrain.mesh, this.grass, this.ocean, this.sky];
     this.moonDir = new THREE.Vector3(-0.42, 0.52, -0.74).normalize();
@@ -122,13 +127,20 @@ export class World {
 
   /** Yüzey ile yeraltı arasında geçiş: görünmeyen tarafın çizim maliyeti sıfırdır. */
   setZone(zone, post) {
-    const below = zone === 'cistern';
+    const below = zone === 'cistern', afloat = zone === 'meltem';
     this.below = below;
+    this.afloat = afloat;
     for (const o of this.surface) o.visible = !below;
+    this.terrain.mesh.visible = this.grass.visible = !zone;
+    this.ship.group.visible = afloat;
+    const sea = this.ocean.material.uniforms;
+    sea.uCenter.value.set(afloat ? SHIP.x : 0, afloat ? SHIP.z : 0);
+    sea.uLevel.value = 0;
     this.cistern.group.visible = below;
-    this.fauna.setVisible(!below);
+    this.fauna.setVisible(!zone);
     this.nav = below ? this.cisternNav : this.islandNav;
-    this.lights.sources = this.lights.sources.filter((l) => !this.cistern.lights.includes(l)).concat(below ? this.cistern.lights : []);
+    const own = Object.values(this.zoneLights).flat();
+    this.lights.sources = this.lights.sources.filter((l) => !own.includes(l)).concat(this.zoneLights[zone] ?? []);
     if (below) {
       this.baseMoon = 0;
       this.baseHemi = 0.5;
@@ -165,6 +177,7 @@ export class World {
     const indoors = player ? this.indoors(player.pos) : false;
     this.weather.update(dt, torch, indoors);
     if (this.below) this.cistern.update(dt);
+    else if (this.afloat) { if (player) this.ship.update(dt, t, player, this.particles, this.audio); this.ocean.material.uniforms.uLevel.value = this.ship.seaLevel(); }
     else this.fauna.update(t, camera.position, L.power, (pos) => { this.audio?.play('crows', pos); this.onStartle?.(pos); });
     L.updateGlare(camera);
     this.lampGlow.intensity = L.power * 16;
@@ -190,6 +203,7 @@ export class World {
 
   indoors(pos) {
     if (this.below) return true;
+    if (this.afloat) return this.ship.inCabin(pos);
     if (this.lighthouse.inside(pos)) return true;
     return this.safe.some((s) => s.kind === 'house' && Math.hypot(pos.x - s.pos.x, pos.z - s.pos.z) < s.r);
   }

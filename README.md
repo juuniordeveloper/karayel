@@ -10,6 +10,7 @@
 |---|---|
 | ![Kar gecesi](docs/kar.jpg) | ![Boğulan](docs/bogulan.jpg) |
 | ![Sarnıç](docs/sarnic.jpg) | ![Yankı](docs/yanki.jpg) |
+| ![1951, Meltem](docs/meltem.jpg) | ![Güvertedeki çocuk](docs/cocuk.jpg) |
 | ![İskele](docs/iskele.jpg) | ![Son gece](docs/son-gece.jpg) |
 
 ## Çalıştırma
@@ -42,8 +43,9 @@ Oyun kolu da çalışır: sol çubuk yürür, sağ çubuk bakar, LT odaklar, RT 
 - **El feneri** odaklanınca silahtır ama pil yer. **Akıl** karanlıkta erir; azaldıkça gördüklerine güvenme.
 - **Altı düşman**, altı ayrı kural: Boğulan, Şişkin, Sürünen, yalnızca bakmadığında hareket eden Gelin, el fenerinin işlemediği Kaptan ve gözleri olmayan ama her adımını duyan Yankı.
 - **Sarnıç**: altıncı gece kuyudan adanın altına inilir. Vanalar suyu boşaltır ama bağırarak döner.
+- **Meltem**: dördüncü gecenin geri dönüşünde 1951'e, batan geminin güvertesine geçersin.
 - **Tuz** döküp çemberin içinde dur, ölüler giremez. **Hurda** topla, gündüz atölyede fenerini, çizmeni, paltonu geliştir.
-- On üç başarım, gizli bir sahne, ses altyazıları.
+- On dört başarım, gizli bir sahne, ses altyazıları.
 - Her gece hava, görev ve tehdit değişir. Bazı geceler kuleye yıldırım düşer, bazılarında deniz bir an çekilir ve hepsi birden gelir. Bitirince havası durmadan değişen **Sonsuz Gece** açılır. Üç zorluk seviyesi var.
 
 ## Teknik

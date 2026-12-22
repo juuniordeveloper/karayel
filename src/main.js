@@ -200,7 +200,7 @@ async function warmUp(world, camera, renderer, post, game) {
   camera.position.set(40, 14, 40);
   camera.lookAt(18, 10, -38);
   const models = Object.keys(BODIES).map((n, i) => { const m = new CreatureModel(n); m.root.position.set(36 + i, 8, 34); world.scene.add(m.root); return m; });
-  world.cistern.group.visible = true;
+  world.cistern.group.visible = world.ship.group.visible = true;
   world.scene.updateMatrixWorld(true);
   renderer.setRenderTarget(post.main);
   await renderer.compileAsync(world.scene, camera).catch((e) => console.warn('Ön derleme atlandı', e));

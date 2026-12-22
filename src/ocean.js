@@ -25,6 +25,8 @@ export function createOcean() {
   const uniforms = {
     ...U,
     uSwell: { value: 1 },
+    uCenter: { value: new THREE.Vector2() },
+    uLevel: { value: 0 },
     uDeep: { value: new THREE.Color(0.004, 0.012, 0.018) },
     uSkyLow: { value: new THREE.Color(0.05, 0.07, 0.09) },
     uSkyHigh: { value: new THREE.Color(0.01, 0.015, 0.025) },
@@ -40,7 +42,7 @@ export function createOcean() {
   const material = new THREE.ShaderMaterial({
     uniforms,
     vertexShader: `
-      uniform float uTime, uSwell; uniform sampler2D uHeight;
+      uniform float uTime, uSwell, uLevel; uniform vec2 uCenter; uniform sampler2D uHeight;
       varying vec3 vW; varying vec3 vN; varying float vCrest; varying float vDepth;
       void gerstner(vec2 p, vec2 d, float s, float l, inout vec3 o, inout vec3 tx, inout vec3 tz) {
         float k = 6.28318 / l, c = sqrt(9.8 / k), a = s / k;
@@ -50,7 +52,7 @@ export function createOcean() {
         tz += vec3(-d.x * d.y * s * S, d.y * s * C, -d.y * d.y * s * S);
       }
       void main() {
-        vec2 p = position.xz;
+        vec2 p = position.xz + uCenter;
         vec2 huv = (p / ${WORLD.toFixed(1)} + 0.5) * ${(GRID / (GRID + 1)).toFixed(6)} + ${(0.5 / (GRID + 1)).toFixed(6)};
         float ground = (abs(p.x) < ${(WORLD / 2 - 1).toFixed(1)} && abs(p.y) < ${(WORLD / 2 - 1).toFixed(1)}) ? texture2D(uHeight, huv).r : -9.0;
         vec3 disp = vec3(0.0), tx = vec3(1.0, 0.0, 0.0), tz = vec3(0.0, 0.0, 1.0);
@@ -60,7 +62,7 @@ export function createOcean() {
         vCrest = disp.y;
         vDepth = -ground + disp.y;
         vN = normalize(mix(vec3(0.0, 1.0, 0.0), normalize(cross(tz, tx)), shallow));
-        vW = vec3(p.x, 0.0, p.y) + disp;
+        vW = vec3(p.x, uLevel, p.y) + disp;
         gl_Position = projectionMatrix * viewMatrix * vec4(vW, 1.0);
       }`,
     fragmentShader: `

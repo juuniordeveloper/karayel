@@ -95,6 +95,7 @@ export class Player {
   surface() {
     const { terrain, lighthouse, physics } = this.world;
     if (this.world.below) return 'water';
+    if (this.world.afloat) return 'wood';
     if (lighthouse.inside(this.pos)) return 'stone';
     if (lighthouse.onTop(this.pos)) return 'metal';
     const h = terrain.at(this.pos.x, this.pos.z);

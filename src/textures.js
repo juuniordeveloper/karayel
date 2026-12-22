@@ -135,6 +135,19 @@ const stone = () => bake((u, v) => {
   return { c: mix3(mix3([0.15, 0.14, 0.13], c, m), [0.17, 0.2, 0.11], moss * 0.5), h: m * 0.6 + f * 0.3, r: 0.85 };
 }, { strength: 2.6 });
 
+/** Boyalı gemi sacı: perçin sıraları, birkaç pas akıntısı. */
+const steel = () => bake((u, v) => {
+  const f = fbm(u * 6, v * 6, 5, 6);
+  const px = (u * 2) % 1, py = (v * 2) % 1;
+  const seam = Math.max(smoothstep(0.012, 0.002, Math.min(px, 1 - px)), smoothstep(0.012, 0.002, Math.min(py, 1 - py)));
+  const near = Math.min(px, 1 - px, py, 1 - py) < 0.05;
+  const rx = ((u * 40) % 1) - 0.5, ry = ((v * 40) % 1) - 0.5;
+  const rivet = near ? smoothstep(0.34, 0.2, Math.hypot(rx, ry)) : 0;
+  const run = smoothstep(0.64, 0.82, fbm(u * 22, v * 1.6, 4, 0)) * smoothstep(0.35, 0.6, fbm(u * 3 + 5, v * 3, 4, 3));
+  const c = mix3([0.4, 0.42, 0.42], [0.52, 0.54, 0.53], f);
+  return { c: mix3(c.map((x) => x * (1 - seam * 0.5)), [0.32, 0.17, 0.09], run * 0.75), h: 0.5 + rivet * 0.5 - seam * 0.4 + f * 0.08, r: 0.5 };
+}, { strength: 1.8 });
+
 /** Sarnıç mermeri: damarlı, kireç akıntılı, çatlak. */
 const marble = () => bake((u, v) => {
   const f = fbm(u * 6, v * 6, 5, 6);
@@ -312,7 +325,7 @@ const noiseTexture = () => {
   return t;
 };
 
-const BUILDERS = { noise: noiseTexture, rock, ground, sand, dirt, wood, plaster, stone, marble, brick, metal, hull, bark, roof, skin, pineBranch, glow, smoke };
+const BUILDERS = { noise: noiseTexture, rock, ground, sand, dirt, wood, plaster, stone, marble, brick, steel, metal, hull, bark, roof, skin, pineBranch, glow, smoke };
 
 export const tex = {};
 
